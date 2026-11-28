@@ -33,9 +33,9 @@ const setStoredData = (key, data) => {
   }
 };
 
-// Initialize localStorage if empty
+// Initialize localStorage with real user store (no dummy data)
 if (!localStorage.getItem(STORAGE_KEYS.RESOURCES)) {
-  setStoredData(STORAGE_KEYS.RESOURCES, INITIAL_RESOURCES);
+  setStoredData(STORAGE_KEYS.RESOURCES, []);
 }
 if (!localStorage.getItem(STORAGE_KEYS.CONCEPTS)) {
   setStoredData(STORAGE_KEYS.CONCEPTS, INITIAL_CONCEPTS);
@@ -45,7 +45,7 @@ if (!localStorage.getItem(STORAGE_KEYS.QUIZZES)) {
 }
 
 export const apiService = {
-  // GET /api/resources (Attempts Supabase, falls back to persistent store)
+  // GET /api/resources (Live Supabase query for real captured sessions)
   async getResources() {
     try {
       const { data, error } = await supabase
@@ -53,11 +53,11 @@ export const apiService = {
         .select('*')
         .order('captured_at', { ascending: false });
 
-      if (!error && data && data.length > 0) {
+      if (!error && Array.isArray(data)) {
         // Map Supabase snake_case fields to React camelCase
         const mapped = data.map((r) => ({
           ...r,
-          timeSpentMins: r.time_spent_mins || r.timeSpentMins || 30,
+          timeSpentMins: r.time_spent_mins || r.timeSpentMins || 15,
           extractedConcepts: r.extracted_concepts || r.extractedConcepts || [],
           masteryScore: r.mastery_score || r.masteryScore || 65,
           reviewDueDate: r.review_due_date || r.reviewDueDate,
@@ -70,7 +70,7 @@ export const apiService = {
       console.warn('Supabase fetch resources fallback:', err.message);
     }
 
-    const local = getStoredData(STORAGE_KEYS.RESOURCES, INITIAL_RESOURCES);
+    const local = getStoredData(STORAGE_KEYS.RESOURCES, []);
     return deepCopy(local);
   },
 

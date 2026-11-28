@@ -108,8 +108,8 @@ export const GraphView = () => {
           </div>
 
           <svg
-            className="w-full h-[480px] select-none"
-            viewBox="0 0 720 450"
+            className="w-full h-[520px] select-none"
+            viewBox="0 0 980 520"
             preserveAspectRatio="xMidYMid meet"
           >
             {/* Background Grid Pattern */}
@@ -117,18 +117,6 @@ export const GraphView = () => {
               <pattern id="graph-grid" width="30" height="30" patternUnits="userSpaceOnUse">
                 <path d="M 30 0 L 0 0 0 30" fill="none" stroke="rgba(255, 255, 255, 0.03)" strokeWidth="1" />
               </pattern>
-              {/* Marker Arrows */}
-              <marker
-                id="arrowhead"
-                viewBox="0 0 10 10"
-                refX="22"
-                refY="5"
-                markerWidth="6"
-                markerHeight="6"
-                orient="auto-start-reverse"
-              >
-                <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
-              </marker>
             </defs>
 
             <rect width="100%" height="100%" fill="url(#graph-grid)" />
@@ -142,6 +130,9 @@ export const GraphView = () => {
               const isConnected =
                 edge.source === selectedNodeId || edge.target === selectedNodeId;
 
+              const midX = (src.x + tgt.x) / 2;
+              const midY = (src.y + tgt.y) / 2;
+
               return (
                 <g key={`edge-${idx}`}>
                   <line
@@ -149,23 +140,35 @@ export const GraphView = () => {
                     y1={src.y}
                     x2={tgt.x}
                     y2={tgt.y}
-                    stroke={isConnected ? '#818cf8' : '#334155'}
+                    stroke={isConnected ? '#6366F1' : '#1E293B'}
                     strokeWidth={isConnected ? 2.5 : 1.2}
-                    strokeDasharray={isConnected ? 'none' : '3,3'}
-                    opacity={isConnected ? 0.9 : 0.4}
+                    strokeDasharray={isConnected ? 'none' : '4,4'}
+                    opacity={isConnected ? 1 : 0.6}
                   />
-                  {/* Edge Label on Midpoint */}
-                  <text
-                    x={(src.x + tgt.x) / 2}
-                    y={(src.y + tgt.y) / 2 - 4}
-                    fill={isConnected ? '#c7d2fe' : '#64748b'}
-                    fontSize="9"
-                    fontFamily="monospace"
-                    textAnchor="middle"
-                    className="select-none pointer-events-none"
-                  >
-                    {edge.label}
-                  </text>
+                  {/* Clean Pill Backdrop on Edge Label to Prevent Word Overlaps */}
+                  <g transform={`translate(${midX}, ${midY})`}>
+                    <rect
+                      x="-42"
+                      y="-8"
+                      width="84"
+                      height="16"
+                      rx="8"
+                      fill="#070A10"
+                      stroke={isConnected ? '#4F46E5' : '#1E293B'}
+                      strokeWidth="1"
+                      opacity="0.95"
+                    />
+                    <text
+                      y="3"
+                      fill={isConnected ? '#C7D2FE' : '#94A3B8'}
+                      fontSize="9"
+                      fontFamily="monospace"
+                      textAnchor="middle"
+                      className="select-none pointer-events-none"
+                    >
+                      {edge.label}
+                    </text>
+                  </g>
                 </g>
               );
             })}
@@ -190,7 +193,7 @@ export const GraphView = () => {
                     <circle
                       r={node.size + 8}
                       fill="none"
-                      stroke="#F43F5E"
+                      stroke="#EF4444"
                       strokeWidth="1.5"
                       opacity="0.6"
                       className="animate-ping"
@@ -202,7 +205,7 @@ export const GraphView = () => {
                     <circle
                       r={node.size + 6}
                       fill="none"
-                      stroke="#818CF8"
+                      stroke="#6366F1"
                       strokeWidth="2.5"
                       strokeDasharray="4,4"
                       className="animate-spin-slow"
@@ -212,12 +215,12 @@ export const GraphView = () => {
                   {/* Main Node Bubble */}
                   <circle
                     r={node.size}
-                    fill="#111827"
+                    fill="#0F1626"
                     stroke={nodeColor}
                     strokeWidth={isSelected ? 3.5 : 2}
                     className="transition-all hover:scale-110"
                     style={{
-                      filter: `drop-shadow(0 0 10px ${nodeColor}40)`,
+                      filter: `drop-shadow(0 0 10px ${nodeColor}35)`,
                     }}
                   />
 
@@ -245,17 +248,30 @@ export const GraphView = () => {
                     {node.group.substring(0, 3)}
                   </text>
 
-                  {/* Node Name beneath circle */}
-                  <text
-                    y={node.size + 14}
-                    textAnchor="middle"
-                    fill={isSelected ? '#FFFFFF' : '#94A3B8'}
-                    fontSize="11"
-                    fontWeight={isSelected ? 'bold' : 'normal'}
-                    className="select-none pointer-events-none"
-                  >
-                    {node.label}
-                  </text>
+                  {/* Node Name pill with background so it NEVER overlaps lines */}
+                  <g transform={`translate(0, ${node.size + 15})`}>
+                    <rect
+                      x="-54"
+                      y="-9"
+                      width="108"
+                      height="18"
+                      rx="9"
+                      fill="#070A10"
+                      stroke={isSelected ? '#6366F1' : 'rgba(255, 255, 255, 0.1)'}
+                      strokeWidth="1"
+                      opacity="0.95"
+                    />
+                    <text
+                      y="3.5"
+                      textAnchor="middle"
+                      fill={isSelected ? '#FFFFFF' : '#CBD5E1'}
+                      fontSize="10"
+                      fontWeight={isSelected ? 'bold' : '600'}
+                      className="select-none pointer-events-none font-sans"
+                    >
+                      {node.label}
+                    </text>
+                  </g>
                 </g>
               );
             })}

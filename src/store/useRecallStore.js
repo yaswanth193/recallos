@@ -8,6 +8,7 @@
  */
 import { create } from 'zustand';
 import { MOCK_BRAIN_KNOWLEDGE_BASE } from '../services/mockData';
+import { generateBrainResponse } from '../services/aiBrainEngine';
 
 export const useRecallStore = create((set, get) => ({
   // Filter & Search State
@@ -69,36 +70,31 @@ export const useRecallStore = create((set, get) => ({
       isBrainThinking: true,
     }));
 
-    // Simulate intelligent RAG matching against indexed knowledge
+    // Intelligent RAG matching against indexed knowledge & real tracking list
     setTimeout(() => {
-      const lower = userQuery.toLowerCase();
-      const matched = MOCK_BRAIN_KNOWLEDGE_BASE.find((entry) =>
-        entry.keywords.some((kw) => lower.includes(kw))
-      );
+      let storedResources = [];
+      try {
+        const raw = localStorage.getItem('recallos_resources_v1');
+        if (raw) storedResources = JSON.parse(raw);
+      } catch (e) {
+        console.warn('Error reading stored resources:', e);
+      }
 
-      const aiResponse = matched
-        ? matched.answer
-        : `Based on your collected learning resources in "${scope}", here is the synthesized takeaway: When learning ${userQuery}, ensure you connect the low-level execution semantics with practical application patterns. Review your saved notes for full contextual depth.`;
-
-      const aiCitations = matched
-        ? matched.citations
-        : [
-            { source: 'Recent Saved Resources', platform: 'Vault', anchor: 'Top Matching Document' }
-          ];
+      const result = generateBrainResponse(userQuery, storedResources, get().userStats);
 
       const assistantMsg = {
         id: `msg-${Date.now() + 1}`,
         sender: 'assistant',
-        text: aiResponse,
+        text: result.answer,
         timestamp: new Date().toISOString(),
-        citations: aiCitations,
+        citations: result.citations,
       };
 
       set((state) => ({
         brainMessages: [...state.brainMessages, assistantMsg],
         isBrainThinking: false,
       }));
-    }, 850);
+    }, 600);
   },
   clearBrainHistory: () =>
     set({

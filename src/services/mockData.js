@@ -229,14 +229,14 @@ export const INITIAL_CONCEPTS = [
 ];
 
 export const GRAPH_NODES = [
-  { id: 'c-1', label: 'Virtual DOM', group: 'Frontend', x: 220, y: 150, size: 28, mastery: 88 },
-  { id: 'c-2', label: 'useEffect & Hooks', group: 'Frontend', x: 380, y: 130, size: 30, mastery: 42 },
-  { id: 'c-3', label: 'Global State (Zustand)', group: 'Frontend', x: 520, y: 220, size: 26, mastery: 78 },
-  { id: 'c-4', label: 'Zod Validation', group: 'Frontend', x: 440, y: 340, size: 24, mastery: 85 },
-  { id: 'c-7', label: 'React Router', group: 'Frontend', x: 240, y: 310, size: 25, mastery: 82 },
-  { id: 'c-8', label: 'React Query (Server State)', group: 'Frontend', x: 340, y: 230, size: 27, mastery: 64 },
-  { id: 'c-5', label: 'REST & HTTP APIs', group: 'Backend', x: 140, y: 230, size: 26, mastery: 92 },
-  { id: 'c-6', label: 'Binary Search & DSA', group: 'Data Structures', x: 580, y: 120, size: 22, mastery: 58 },
+  { id: 'c-1', label: 'Virtual DOM', group: 'Frontend', x: 220, y: 130, size: 28, mastery: 88 },
+  { id: 'c-2', label: 'useEffect & Hooks', group: 'Frontend', x: 500, y: 120, size: 30, mastery: 42 },
+  { id: 'c-3', label: 'Zustand State', group: 'Frontend', x: 780, y: 160, size: 28, mastery: 78 },
+  { id: 'c-6', label: 'Algorithms & DSA', group: 'Data Structures', x: 820, y: 380, size: 26, mastery: 58 },
+  { id: 'c-4', label: 'Zod Validation', group: 'Frontend', x: 580, y: 410, size: 26, mastery: 85 },
+  { id: 'c-8', label: 'React Query', group: 'Frontend', x: 440, y: 270, size: 28, mastery: 64 },
+  { id: 'c-5', label: 'RESTful APIs', group: 'Backend', x: 170, y: 400, size: 28, mastery: 92 },
+  { id: 'c-7', label: 'React Router', group: 'Frontend', x: 180, y: 260, size: 26, mastery: 82 },
 ];
 
 export const GRAPH_EDGES = [

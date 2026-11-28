@@ -90,10 +90,10 @@ export const VaultView = () => {
       const q = debouncedSearch.toLowerCase().trim();
       const matchSearch =
         !q ||
-        item.title.toLowerCase().includes(q) ||
-        item.summary.toLowerCase().includes(q) ||
-        item.tags.some((t) => t.toLowerCase().includes(q)) ||
-        item.extractedConcepts?.some((c) => c.toLowerCase().includes(q));
+        (item.title || '').toLowerCase().includes(q) ||
+        (item.summary || '').toLowerCase().includes(q) ||
+        (item.tags || []).some((t) => t.toLowerCase().includes(q)) ||
+        (item.extractedConcepts || []).some((c) => c.toLowerCase().includes(q));
 
       return matchPlatform && matchDomain && matchStatus && matchSearch;
     });
