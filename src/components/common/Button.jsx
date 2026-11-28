@@ -10,13 +10,13 @@ import { Loader2 } from 'lucide-react';
 
 const VARIANTS = {
   primary:
-    'bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/30 border border-indigo-500/50 focus:ring-indigo-500',
+    'bg-teal-600 hover:bg-teal-500 text-white border border-teal-500/40 focus:ring-teal-500',
   secondary:
-    'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 focus:ring-slate-500',
+    'bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700/80 focus:ring-slate-500',
   emerald:
-    'bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/30 border border-emerald-500/50 focus:ring-emerald-500',
+    'bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-500/40 focus:ring-emerald-500',
   danger:
-    'bg-rose-600 hover:bg-rose-500 text-white shadow-lg shadow-rose-600/30 border border-rose-500/50 focus:ring-rose-500',
+    'bg-rose-600 hover:bg-rose-500 text-white border border-rose-500/40 focus:ring-rose-500',
   ghost:
     'bg-transparent hover:bg-slate-800 text-slate-300 hover:text-white border-transparent focus:ring-slate-500',
   outline:

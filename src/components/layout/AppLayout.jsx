@@ -26,7 +26,7 @@ export const AppLayout = () => {
   const { isDatabaseModalOpen, setDatabaseModalOpen, isAuthModalOpen, setAuthModalOpen } = useRecallStore();
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#080C15] text-slate-100">
+    <div className="min-h-screen flex flex-col bg-[#0C1017] text-slate-100">
       <Header />
 
       <div className="flex-1 flex max-w-[1720px] w-full mx-auto">

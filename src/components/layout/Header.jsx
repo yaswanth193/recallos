@@ -27,25 +27,23 @@ export const Header = () => {
   const { user, isAuthenticated } = useAuth();
 
   return (
-    <header className="sticky top-0 z-30 w-full glass-panel border-b border-slate-800/80 px-4 sm:px-6 py-3.5 backdrop-blur-xl">
+    <header className="sticky top-0 z-30 w-full glass-panel border-b border-slate-800/60 px-4 sm:px-6 py-3.5 backdrop-blur-xl bg-[#0C1017]/90">
       <div className="flex items-center justify-between gap-4">
-        {/* Brand identity */}
+        {/* Brand identity - Peaceful & Minimalist */}
         <div className="flex items-center gap-3">
-          <div className="relative flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-cyan-400 p-0.5 shadow-lg shadow-indigo-500/25">
-            <div className="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
-              <Brain className="w-5 h-5 text-indigo-400 animate-pulse-slow" />
-            </div>
+          <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-teal-500/10 border border-teal-500/30 text-teal-400">
+            <Brain className="w-5 h-5 text-teal-400" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-lg font-bold tracking-tight text-white font-sans">
-                Recall<span className="text-indigo-400">OS</span>
+              <h1 className="text-lg font-bold tracking-tight text-slate-100 font-sans">
+                Recall<span className="text-teal-400">OS</span>
               </h1>
-              <span className="hidden md:inline-flex px-2 py-0.5 text-[10px] uppercase font-bold tracking-wider rounded-md bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
-                Full Stack
+              <span className="hidden md:inline-flex px-2 py-0.5 text-[10px] uppercase font-semibold tracking-wider rounded-md bg-teal-500/10 text-teal-300 border border-teal-500/20">
+                Learning Intelligence
               </span>
             </div>
-            <p className="text-[11px] text-slate-400 hidden lg:block italic">
+            <p className="text-[11px] text-slate-400 hidden lg:block">
               Your learning is scattered. Your knowledge shouldn't be.
             </p>
           </div>
@@ -67,7 +65,7 @@ export const Header = () => {
           <button
             type="button"
             onClick={() => setDatabaseModalOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/20 hover:border-emerald-400 transition"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 hover:bg-emerald-500/15 transition"
           >
             <Database className="w-3.5 h-3.5 text-emerald-400" />
             <span className="hidden sm:inline">Database:</span> Supabase
@@ -78,15 +76,15 @@ export const Header = () => {
           <button
             type="button"
             onClick={() => setAuthModalOpen(true)}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition ${
               isAuthenticated
-                ? 'bg-indigo-600/20 text-indigo-300 border-indigo-500/40 hover:bg-indigo-600/30'
-                : 'bg-slate-900 text-slate-300 border-slate-700 hover:text-white hover:bg-slate-800'
+                ? 'bg-teal-500/10 text-teal-300 border-teal-500/30 hover:bg-teal-500/20'
+                : 'bg-slate-900/90 text-slate-300 border-slate-700/80 hover:text-white hover:bg-slate-800'
             }`}
           >
             {isAuthenticated ? (
               <>
-                <User className="w-3.5 h-3.5 text-indigo-400" />
+                <User className="w-3.5 h-3.5 text-teal-400" />
                 <span className="max-w-[100px] truncate">
                   {user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Yaswanth'}
                 </span>

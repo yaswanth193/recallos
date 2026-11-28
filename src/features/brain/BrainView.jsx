@@ -1,11 +1,6 @@
 /**
  * Module 5: Ask Your Brain (AI Learning Assistant / Second Brain RAG)
- * Allows students to query their collected learning materials and receive AI answers
- * with exact source citations.
- * Demonstrates:
- * - Unit III: Controlled chat input & synthetic event handling
- * - Unit VI: Zustand global state management for conversation history
- * - Source citation attribution components
+ * Allows students to query their collected learning materials and technical computer science concepts.
  */
 import React, { useState, useRef, useEffect } from 'react';
 import { Card } from '../../components/common/Card';
@@ -23,15 +18,69 @@ import {
   User,
   Brain,
   Quote,
+  Code,
 } from 'lucide-react';
 
 const SUGGESTED_QUERIES = [
+  'What have I tracked recently in my study list?',
   'Why does useEffect need a cleanup function?',
-  'What are the rules of reconciliation in React Virtual DOM?',
-  'What is the difference between Zustand and Context API?',
-  'How does Zod safeParse handle form validation errors?',
+  'How does the Two Sum hash map solution work?',
+  'What are the rules of reconciliation in Virtual DOM?',
   'What are my current knowledge gaps?',
 ];
+
+// Helper to format AI responses with code blocks and bold text cleanly
+const FormattedMessage = ({ content }) => {
+  if (!content) return null;
+
+  // Split code blocks
+  const parts = content.split(/(```[\s\S]*?```)/g);
+
+  return (
+    <div className="space-y-2 text-xs sm:text-sm leading-relaxed">
+      {parts.map((part, idx) => {
+        if (part.startsWith('```') && part.endsWith('```')) {
+          const lines = part.slice(3, -3).trim().split('\n');
+          const lang = lines[0].match(/^[a-z]+/i) ? lines[0] : '';
+          const code = lang ? lines.slice(1).join('\n') : lines.join('\n');
+
+          return (
+            <div key={idx} className="my-2 rounded-xl bg-slate-950 border border-slate-800 overflow-hidden">
+              {lang && (
+                <div className="px-3 py-1 bg-slate-900 border-b border-slate-800 text-[10px] font-mono text-slate-400">
+                  {lang}
+                </div>
+              )}
+              <pre className="p-3 text-[11px] sm:text-xs font-mono text-teal-300 overflow-x-auto">
+                <code>{code}</code>
+              </pre>
+            </div>
+          );
+        }
+
+        // Render normal text with paragraphs and bolding
+        return (
+          <div key={idx} className="space-y-1.5 whitespace-pre-line">
+            {part.split('\n\n').map((para, pIdx) => (
+              <p key={pIdx}>
+                {para.split(/(\*\*.*?\*\*)/g).map((segment, sIdx) => {
+                  if (segment.startsWith('**') && segment.endsWith('**')) {
+                    return (
+                      <strong key={sIdx} className="font-semibold text-slate-100">
+                        {segment.slice(2, -2)}
+                      </strong>
+                    );
+                  }
+                  return segment;
+                })}
+              </p>
+            ))}
+          </div>
+        );
+      })}
+    </div>
+  );
+};
 
 export const BrainView = () => {
   const {
@@ -64,18 +113,21 @@ export const BrainView = () => {
 
   return (
     <div className="space-y-6 animate-fade-in max-w-5xl mx-auto">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 glass-panel p-6 rounded-2xl border border-slate-800">
+      {/* Header - Peaceful Serene Styling */}
+      <div className="glass-panel p-6 rounded-2xl border border-slate-800/80 bg-[#111724]/90 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="p-2 rounded-xl bg-purple-600/20 text-purple-400 border border-purple-500/30">
+            <span className="p-2 rounded-xl bg-teal-500/10 text-teal-400 border border-teal-500/20">
               <BotMessageSquare className="w-5 h-5" />
             </span>
-            <h2 className="text-2xl font-bold text-white tracking-tight">Ask Your Brain</h2>
+            <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">Ask Your Brain</h2>
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-teal-500/10 text-teal-300 border border-teal-500/25">
+              RAG Intelligence
+            </span>
           </div>
-          <p className="text-sm text-slate-400 mt-2 max-w-2xl leading-relaxed">
+          <p className="text-xs sm:text-sm text-slate-400 mt-2 max-w-2xl leading-relaxed">
             A conversational intelligence layer indexed over your personal learning vault.
-            Every generated answer is strictly grounded in the articles, videos, and notes you’ve studied.
+            Answers questions from your real study sessions or explains any CS, React, and algorithm concepts with citations.
           </p>
         </div>
 
@@ -83,12 +135,12 @@ export const BrainView = () => {
           <select
             value={selectedScope}
             onChange={(e) => setSelectedScope(e.target.value)}
-            className="px-3 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-xs text-slate-300 focus:outline-none focus:border-indigo-500"
+            className="px-3 py-1.5 bg-slate-900 border border-slate-800 rounded-xl text-xs text-slate-300 focus:outline-none focus:border-teal-500"
           >
             <option value="all">Scope: Entire Vault</option>
             <option value="frontend">Frontend Notes</option>
-            <option value="backend">Backend & APIs</option>
-            <option value="dsa">DSA & Algorithms</option>
+            <option value="backend">Backend &amp; APIs</option>
+            <option value="dsa">DSA &amp; Algorithms</option>
           </select>
 
           <Button
@@ -106,16 +158,16 @@ export const BrainView = () => {
       {/* Suggested Inquiries */}
       <div>
         <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2 block">
-          Suggested Questions from Your Saved Resources:
+          Suggested Technical Questions:
         </span>
         <div className="flex flex-wrap gap-2">
           {SUGGESTED_QUERIES.map((q, idx) => (
             <button
               key={idx}
               onClick={() => handlePromptClick(q)}
-              className="text-xs px-3 py-1.5 rounded-xl bg-slate-900/80 border border-slate-800 text-slate-300 hover:border-indigo-500/50 hover:text-white transition flex items-center gap-1.5"
+              className="text-xs px-3 py-1.5 rounded-xl bg-slate-900/80 border border-slate-800 text-slate-300 hover:border-teal-500/40 hover:text-white transition flex items-center gap-1.5"
             >
-              <Sparkles className="w-3 h-3 text-indigo-400" />
+              <Sparkles className="w-3 h-3 text-teal-400" />
               <span>{q}</span>
             </button>
           ))}
@@ -123,9 +175,9 @@ export const BrainView = () => {
       </div>
 
       {/* Conversation Window */}
-      <Card className="min-h-[480px] flex flex-col justify-between p-0 overflow-hidden">
+      <Card className="min-h-[500px] flex flex-col justify-between p-0 overflow-hidden border border-slate-800 bg-[#111724]">
         {/* Chat History */}
-        <div className="p-6 space-y-6 max-h-[500px] overflow-y-auto">
+        <div className="p-6 space-y-6 max-h-[520px] overflow-y-auto">
           {brainMessages.map((msg) => {
             const isUser = msg.sender === 'user';
             return (
@@ -134,34 +186,34 @@ export const BrainView = () => {
                 className={`flex gap-3.5 ${isUser ? 'justify-end' : 'justify-start'}`}
               >
                 {!isUser && (
-                  <div className="w-8 h-8 rounded-xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center shrink-0 mt-1">
-                    <Brain className="w-4 h-4 text-indigo-400" />
+                  <div className="w-8 h-8 rounded-xl bg-teal-500/10 border border-teal-500/30 flex items-center justify-center shrink-0 mt-1">
+                    <Brain className="w-4 h-4 text-teal-400" />
                   </div>
                 )}
 
-                <div className={`space-y-2 max-w-xl ${isUser ? 'items-end' : 'items-start'}`}>
+                <div className={`space-y-2 max-w-2xl ${isUser ? 'items-end' : 'items-start'}`}>
                   <div
-                    className={`p-4 rounded-2xl text-sm leading-relaxed ${
+                    className={`p-4 rounded-2xl ${
                       isUser
-                        ? 'bg-indigo-600 text-white rounded-br-none shadow-md shadow-indigo-600/20'
-                        : 'bg-slate-900/90 border border-slate-800 text-slate-200 rounded-bl-none'
+                        ? 'bg-teal-700/80 text-white rounded-br-none shadow-sm'
+                        : 'bg-slate-900/90 border border-slate-800/80 text-slate-200 rounded-bl-none'
                     }`}
                   >
-                    {msg.text}
+                    <FormattedMessage content={msg.text} />
                   </div>
 
                   {/* AI Source Citations */}
                   {!isUser && msg.citations && msg.citations.length > 0 && (
                     <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800/80 space-y-1.5">
                       <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-400">
-                        <Quote className="w-3 h-3 text-indigo-400" />
-                        <span>Source Citations:</span>
+                        <Quote className="w-3 h-3 text-teal-400" />
+                        <span>Verified Citations:</span>
                       </div>
                       <div className="space-y-1">
                         {msg.citations.map((cite, cIdx) => (
                           <div
                             key={cIdx}
-                            className="flex items-center justify-between text-xs text-indigo-300 font-mono px-2 py-1 rounded bg-slate-900/80 border border-slate-800"
+                            className="flex items-center justify-between text-xs text-teal-300 font-mono px-2 py-1 rounded bg-slate-900 border border-slate-800"
                           >
                             <span className="truncate">{cite.source}</span>
                             <span className="text-[10px] text-slate-500 ml-2 shrink-0">
@@ -190,14 +242,14 @@ export const BrainView = () => {
           {/* AI Thinking Indicator */}
           {isBrainThinking && (
             <div className="flex gap-3.5">
-              <div className="w-8 h-8 rounded-xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center shrink-0 mt-1">
-                <Brain className="w-4 h-4 text-indigo-400 animate-pulse" />
+              <div className="w-8 h-8 rounded-xl bg-teal-500/10 border border-teal-500/30 flex items-center justify-center shrink-0 mt-1">
+                <Brain className="w-4 h-4 text-teal-400 animate-pulse" />
               </div>
               <div className="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 text-sm text-slate-400 rounded-bl-none flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-indigo-500 animate-bounce"></span>
-                <span className="w-2 h-2 rounded-full bg-indigo-400 animate-bounce [animation-delay:0.2s]"></span>
-                <span className="w-2 h-2 rounded-full bg-indigo-300 animate-bounce [animation-delay:0.4s]"></span>
-                <span className="text-xs font-mono ml-2">Searching indexed knowledge graph...</span>
+                <span className="w-2 h-2 rounded-full bg-teal-500 animate-bounce"></span>
+                <span className="w-2 h-2 rounded-full bg-teal-400 animate-bounce [animation-delay:0.2s]"></span>
+                <span className="w-2 h-2 rounded-full bg-teal-300 animate-bounce [animation-delay:0.4s]"></span>
+                <span className="text-xs font-mono ml-2">Grounded RAG synthesis in progress...</span>
               </div>
             </div>
           )}
@@ -206,20 +258,21 @@ export const BrainView = () => {
         </div>
 
         {/* Input Bar */}
-        <div className="p-4 bg-slate-950/80 border-t border-slate-800">
+        <div className="p-4 bg-slate-950/80 border-t border-slate-800/80">
           <form onSubmit={handleSubmit} className="flex gap-2">
             <input
               type="text"
               value={inputQuery}
               onChange={(e) => setInputQuery(e.target.value)}
-              placeholder="Ask your brain a concept, interview question, or summary..."
-              className="flex-1 px-4 py-2.5 bg-slate-900 border border-slate-700/80 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+              placeholder="Ask anything about React, DSA, Two Sum, your tracking list, or concepts..."
+              className="flex-1 px-4 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-teal-500"
             />
             <Button
               type="submit"
               variant="primary"
               disabled={!inputQuery.trim() || isBrainThinking}
               icon={Send}
+              className="bg-teal-600 hover:bg-teal-500 text-white border-transparent"
             >
               Ask
             </Button>
