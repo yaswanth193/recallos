@@ -5,8 +5,14 @@
   "type": "module",
   "author": "Yaswanth <ybabu7739@gmail.com>",
   "contributors": [
-    "Yaswanth <ybabu7739@gmail.com>",
-    "Surendra"
+    {
+      "name": "Yaswanth",
+      "url": "https://github.com/yaswanth193"
+    },
+    {
+      "name": "Surendra Golakoti",
+      "url": "https://github.com/surendragolakoti75"
+    }
   ],
   "scripts": {
     "dev": "vite",

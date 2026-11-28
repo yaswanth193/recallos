@@ -67,9 +67,12 @@ RecallOS doesn't just mention the syllabus — it contains a **dedicated interac
 
 ---
 
-## 👥 Project Team & Collaborators
-- **Yaswanth** (Lead Developer & System Architect) — GitHub: [@yaswanth193](https://github.com/yaswanth193)
-- **Surendra** (Co-Developer & Collaborator)
+## 👥 Project Team & Module Ownership
+
+| Contributor | GitHub Profile | Owned Modules & Contributions |
+| :--- | :--- | :--- |
+| **Yaswanth** *(Lead Developer)* | [@yaswanth193](https://github.com/yaswanth193) | • Chrome Screen Capture & Universal Auto-Tracker Extension (`/extension`)<br>• Smart Learning Tracker Dashboard (`/tracker`)<br>• Personal Knowledge Vault with Debounced Search (`/vault`)<br>• React 19 SPA Architecture & Vercel Deployment |
+| **Surendra Golakoti** *(Co-Developer)* | [@surendragolakoti75](https://github.com/surendragolakoti75) | • Adaptive Quiz & Spaced Repetition SM-2 Engine (`/quiz`)<br>• Knowledge Gap Radar Multi-Axis Telemetry (`/radar`)<br>• Supabase PostgreSQL Database Schema & Security RLS Policies<br>• Interactive Knowledge Graph Visualizer (`/graph`) |
 
 ---
 
