@@ -126,8 +126,11 @@ export const TrackerView = () => {
       const payload = mockItems[platform] || mockItems['LeetCode'];
       await apiService.createResource(payload);
       queryClient.invalidateQueries({ queryKey: ['resources'] });
+      queryClient.invalidateQueries({ queryKey: ['graphData'] });
+      queryClient.invalidateQueries({ queryKey: ['quizzes'] });
+      queryClient.invalidateQueries({ queryKey: ['concepts'] });
       incrementLearningTime(payload.timeSpentMins);
-      addNotification(`Smart Tracker recorded active session from ${platform}!`, 'success');
+      addNotification(`⚡ Captured from ${platform}! Knowledge Graph linked, 2 Quizzes synthesized, and AI Brain indexed!`, 'success');
     } catch (err) {
       addNotification('Capture failed: ' + err.message, 'error');
     } finally {
@@ -138,23 +141,23 @@ export const TrackerView = () => {
   return (
     <div className="space-y-6 animate-fade-in max-w-7xl mx-auto">
       {/* Enterprise Header Banner */}
-      <div className="glass-panel p-6 rounded-2xl border border-slate-800/80 bg-gradient-to-r from-slate-900/90 via-slate-900/60 to-dark-850 flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-xl">
+      <div className="glass-panel p-6 rounded-2xl border border-slate-200 dark:border-slate-800/80 bg-white/90 dark:bg-gradient-to-r dark:from-slate-900/90 dark:via-slate-900/60 dark:to-dark-850 flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-sm transition-colors">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2.5">
-            <span className="p-2 rounded-xl bg-blue-500/10 text-blue-400 border border-blue-500/20">
+            <span className="p-2 rounded-xl bg-teal-50 dark:bg-blue-500/10 text-teal-700 dark:text-blue-400 border border-teal-200 dark:border-blue-500/20">
               <Compass className="w-5 h-5" />
             </span>
-            <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight font-sans">
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight font-sans">
               Smart Learning Tracker
             </h2>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/25">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
               Live Telemetry
             </span>
           </div>
-          <p className="text-xs sm:text-sm text-slate-400 max-w-2xl leading-relaxed">
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl leading-relaxed font-medium">
             Real-time educational intelligence engine. Automatically captures your technical study sessions from
-            LeetCode, YouTube, MDN, and developer documentation into your centralized Knowledge Vault.
+            LeetCode, YouTube, MDN, and documentation, updating your Knowledge Graph, Quizzes, and AI Brain.
           </p>
         </div>
 
@@ -163,12 +166,14 @@ export const TrackerView = () => {
             type="button"
             onClick={() => {
               refetch();
-              addNotification('Synced with live Supabase database!', 'info');
+              queryClient.invalidateQueries({ queryKey: ['graphData'] });
+              queryClient.invalidateQueries({ queryKey: ['quizzes'] });
+              addNotification('Synced with live Supabase database & knowledge modules!', 'info');
             }}
             title="Force refresh telemetry from Supabase"
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-slate-300 hover:text-white transition shadow-sm"
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-900/90 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700/80 text-slate-800 dark:text-slate-300 transition shadow-sm"
           >
-            <RefreshCw className={`w-3.5 h-3.5 text-blue-400 ${isFetching ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 text-teal-600 dark:text-blue-400 ${isFetching ? 'animate-spin' : ''}`} />
             <span>Sync Cloud</span>
           </button>
 
@@ -176,7 +181,7 @@ export const TrackerView = () => {
             variant="secondary"
             icon={Camera}
             onClick={() => setIsExtensionModalOpen(true)}
-            className="text-xs border-slate-700 hover:border-blue-500/40 text-slate-200"
+            className="text-xs"
           >
             Extension Setup
           </Button>
@@ -194,56 +199,56 @@ export const TrackerView = () => {
 
       {/* Real-time Metric Telemetry Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="glass-panel p-4 rounded-xl border border-slate-800/80 space-y-1">
-          <div className="flex items-center justify-between text-slate-400 text-xs">
-            <span className="font-medium">Total Study Time</span>
-            <Clock className="w-4 h-4 text-blue-400" />
+        <div className="glass-panel p-4 rounded-xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900/60 space-y-1 shadow-sm">
+          <div className="flex items-center justify-between text-slate-600 dark:text-slate-400 text-xs">
+            <span className="font-bold">Total Study Time</span>
+            <Clock className="w-4 h-4 text-teal-600 dark:text-blue-400" />
           </div>
-          <div className="text-xl sm:text-2xl font-bold font-mono text-white">
+          <div className="text-xl sm:text-2xl font-bold font-mono text-slate-900 dark:text-white">
             {Math.floor(totalMinutes / 60)}h {totalMinutes % 60}m
           </div>
-          <div className="text-[11px] text-slate-500">Across monitored platforms</div>
+          <div className="text-[11px] text-slate-500 font-medium">Across monitored platforms</div>
         </div>
 
-        <div className="glass-panel p-4 rounded-xl border border-slate-800/80 space-y-1">
-          <div className="flex items-center justify-between text-slate-400 text-xs">
-            <span className="font-medium">Recorded Sessions</span>
-            <Activity className="w-4 h-4 text-emerald-400" />
+        <div className="glass-panel p-4 rounded-xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900/60 space-y-1 shadow-sm">
+          <div className="flex items-center justify-between text-slate-600 dark:text-slate-400 text-xs">
+            <span className="font-bold">Recorded Sessions</span>
+            <Activity className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
           </div>
-          <div className="text-xl sm:text-2xl font-bold font-mono text-white">{resources.length}</div>
-          <div className="text-[11px] text-emerald-400/80">Captured automatically</div>
+          <div className="text-xl sm:text-2xl font-bold font-mono text-slate-900 dark:text-white">{resources.length}</div>
+          <div className="text-[11px] text-emerald-600 dark:text-emerald-400/80 font-bold">Auto-synced to pipeline</div>
         </div>
 
-        <div className="glass-panel p-4 rounded-xl border border-slate-800/80 space-y-1">
-          <div className="flex items-center justify-between text-slate-400 text-xs">
-            <span className="font-medium">Active Platforms</span>
-            <Layers className="w-4 h-4 text-purple-400" />
+        <div className="glass-panel p-4 rounded-xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900/60 space-y-1 shadow-sm">
+          <div className="flex items-center justify-between text-slate-600 dark:text-slate-400 text-xs">
+            <span className="font-bold">Active Platforms</span>
+            <Layers className="w-4 h-4 text-purple-600 dark:text-purple-400" />
           </div>
-          <div className="text-xl sm:text-2xl font-bold font-mono text-white">{uniquePlatforms || 0}</div>
-          <div className="text-[11px] text-slate-500">LeetCode, YouTube, Docs, etc.</div>
+          <div className="text-xl sm:text-2xl font-bold font-mono text-slate-900 dark:text-white">{uniquePlatforms || 0}</div>
+          <div className="text-[11px] text-slate-500 font-medium">LeetCode, YouTube, Docs, etc.</div>
         </div>
 
-        <div className="glass-panel p-4 rounded-xl border border-slate-800/80 space-y-1">
-          <div className="flex items-center justify-between text-slate-400 text-xs">
-            <span className="font-medium">Extracted Concepts</span>
-            <GraduationCap className="w-4 h-4 text-amber-400" />
+        <div className="glass-panel p-4 rounded-xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900/60 space-y-1 shadow-sm">
+          <div className="flex items-center justify-between text-slate-600 dark:text-slate-400 text-xs">
+            <span className="font-bold">Extracted Concepts</span>
+            <GraduationCap className="w-4 h-4 text-amber-600 dark:text-amber-400" />
           </div>
-          <div className="text-xl sm:text-2xl font-bold font-mono text-white">{totalConcepts}</div>
-          <div className="text-[11px] text-slate-500">Synced to Knowledge Graph</div>
+          <div className="text-xl sm:text-2xl font-bold font-mono text-slate-900 dark:text-white">{totalConcepts}</div>
+          <div className="text-[11px] text-teal-600 dark:text-teal-400 font-bold">Interactive in Graph & Quiz</div>
         </div>
       </div>
 
       {/* Monitored Platforms & Quick Test Row */}
-      <div className="glass-panel p-5 rounded-2xl border border-slate-800/80 space-y-3">
+      <div className="glass-panel p-5 rounded-2xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900/40 space-y-3 shadow-sm">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Laptop className="w-4 h-4 text-blue-400" />
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300">
-              Auto-Monitored Educational Sources
+            <Laptop className="w-4 h-4 text-teal-600 dark:text-blue-400" />
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+              One-Click Pipeline Testing (Simulate Active Study Session)
             </h3>
           </div>
-          <span className="text-[11px] text-slate-500 hidden sm:inline">
-            Browse any of these sites to record automatically
+          <span className="text-[11px] text-slate-500 hidden sm:inline font-medium">
+            Simulates instant capture and updates Graph, Quizzes & AI Brain
           </span>
         </div>
 
@@ -254,29 +259,29 @@ export const TrackerView = () => {
             return (
               <div
                 key={plat.name}
-                className="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800/90 flex flex-col justify-between hover:border-slate-700 transition"
+                className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/90 flex flex-col justify-between hover:border-teal-500 dark:hover:border-slate-700 transition shadow-sm"
               >
                 <div className="space-y-1">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <Icon className={`w-4 h-4 ${plat.color}`} />
-                      <span className="text-xs font-bold text-white">{plat.name}</span>
+                      <span className="text-xs font-bold text-slate-900 dark:text-white">{plat.name}</span>
                     </div>
-                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                    <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-500/10 text-emerald-800 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/20">
                       Auto
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-400 leading-snug">{plat.desc}</p>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug font-medium">{plat.desc}</p>
                 </div>
 
                 <button
                   type="button"
                   disabled={isCapturing}
                   onClick={() => simulateRealCapture(plat.name)}
-                  className="mt-3 w-full py-1.5 px-2 rounded-lg text-[10px] font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 transition flex items-center justify-center gap-1.5"
+                  className="mt-3 w-full py-1.5 px-2 rounded-lg text-[10px] font-bold bg-white dark:bg-slate-900 hover:bg-teal-50 dark:hover:bg-slate-800 text-teal-700 dark:text-slate-300 hover:text-teal-900 dark:hover:text-white border border-slate-300 dark:border-slate-800 transition flex items-center justify-center gap-1.5 shadow-sm"
                 >
-                  <Zap className="w-3 h-3 text-amber-400" />
-                  <span>{isCapturing ? 'Logging...' : 'Test Capture'}</span>
+                  <Zap className="w-3 h-3 text-amber-500" />
+                  <span>{isCapturing ? 'Synthesizing...' : 'Simulate & Sync'}</span>
                 </button>
               </div>
             );
@@ -288,14 +293,14 @@ export const TrackerView = () => {
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
               Real-Time Learning Stream
             </h3>
-            <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">
+            <span className="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-300">
               {resources.length} Recorded
             </span>
           </div>
-          <span className="text-[11px] text-slate-500 font-mono">Live PostgreSQL Engine</span>
+          <span className="text-[11px] text-teal-700 dark:text-teal-400 font-mono font-semibold">Continuous Cross-Module Sync</span>
         </div>
 
         {isLoading ? (
@@ -343,25 +348,25 @@ export const TrackerView = () => {
             {resources.map((item) => (
               <div
                 key={item.id}
-                className="glass-panel p-4 rounded-xl border border-slate-800 hover:border-slate-700/80 transition flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                className="glass-panel p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/60 hover:border-teal-500/50 dark:hover:border-slate-700/80 transition flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-sm"
               >
                 <div className="space-y-2 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge platform={item.platform}>{item.platform}</Badge>
                     <Badge variant="primary">{item.domain}</Badge>
 
-                    <span className="flex items-center gap-1 text-[11px] text-blue-300 font-mono bg-blue-950/40 px-2 py-0.5 rounded border border-blue-500/20">
-                      <Calendar className="w-3.5 h-3.5 text-blue-400" />
+                    <span className="flex items-center gap-1 text-[11px] text-teal-800 dark:text-blue-300 font-mono bg-teal-50 dark:bg-blue-950/40 px-2 py-0.5 rounded border border-teal-200 dark:border-blue-500/20 font-semibold">
+                      <Calendar className="w-3.5 h-3.5 text-teal-600 dark:text-blue-400" />
                       {formatRelativeTime(item.captured_at || item.capturedAt)}
                     </span>
 
-                    <span className="flex items-center gap-1 text-[11px] text-slate-400 font-mono">
-                      <Clock className="w-3.5 h-3.5 text-slate-500" />
+                    <span className="flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400 font-mono font-medium">
+                      <Clock className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />
                       {item.timeSpentMins || 20}m spent
                     </span>
                   </div>
 
-                  <h4 className="text-sm sm:text-base font-semibold text-white hover:text-blue-300 transition">
+                  <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white hover:text-teal-600 dark:hover:text-blue-300 transition">
                     <a
                       href={item.url}
                       target="_blank"
@@ -369,22 +374,22 @@ export const TrackerView = () => {
                       className="inline-flex items-center gap-1.5"
                     >
                       <span>{item.title}</span>
-                      <ExternalLink className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                      <ExternalLink className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" />
                     </a>
                   </h4>
 
-                  <p className="text-xs text-slate-300 line-clamp-2 leading-relaxed">
+                  <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed font-medium">
                     {item.summary || item.notes}
                   </p>
 
                   {/* Extracted Concepts */}
                   {item.extractedConcepts && item.extractedConcepts.length > 0 && (
                     <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                      <span className="text-[10px] text-slate-500 font-medium">Concepts:</span>
+                      <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Concepts:</span>
                       {item.extractedConcepts.map((c, idx) => (
                         <span
                           key={idx}
-                          className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-900 text-blue-300 border border-slate-800"
+                          className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-900 text-teal-800 dark:text-blue-300 border border-slate-200 dark:border-slate-800"
                         >
                           {c}
                         </span>
@@ -393,10 +398,10 @@ export const TrackerView = () => {
                   )}
                 </div>
 
-                <div className="flex lg:flex-col items-center lg:items-end justify-between lg:justify-center gap-2 shrink-0 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-800">
+                <div className="flex lg:flex-col items-center lg:items-end justify-between lg:justify-center gap-2 shrink-0 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-200 dark:border-slate-800">
                   <div className="text-right">
-                    <span className="text-[9px] uppercase tracking-wider text-slate-400">Mastery</span>
-                    <div className="text-sm font-bold font-mono text-emerald-400">
+                    <span className="text-[9px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-bold">Mastery</span>
+                    <div className="text-sm font-bold font-mono text-emerald-600 dark:text-emerald-400">
                       {item.masteryScore || 70}%
                     </div>
                   </div>

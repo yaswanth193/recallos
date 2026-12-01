@@ -71,16 +71,16 @@ export const AuthModal = ({ isOpen, onClose }) => {
       {user ? (
         // Already authenticated state
         <div className="space-y-4">
-          <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
+          <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2 shadow-sm">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-slate-400 font-mono">Authenticated via Supabase</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400 font-mono font-medium">Authenticated via Supabase</span>
               <Badge variant="success">Active Session</Badge>
             </div>
-            <div className="font-semibold text-white text-base">
+            <div className="font-bold text-slate-900 dark:text-white text-base">
               {user.user_metadata?.full_name || 'Yaswanth'}
             </div>
-            <div className="text-xs text-slate-300 font-mono flex items-center gap-1.5">
-              <Mail className="w-3.5 h-3.5 text-indigo-400" />
+            <div className="text-xs text-slate-600 dark:text-slate-300 font-mono flex items-center gap-1.5 font-medium">
+              <Mail className="w-3.5 h-3.5 text-teal-600 dark:text-indigo-400" />
               <span>{user.email}</span>
             </div>
           </div>
@@ -100,13 +100,13 @@ export const AuthModal = ({ isOpen, onClose }) => {
         // Auth Form Tabs
         <div className="space-y-4">
           {/* 1-Click Demo Profiles (For Viva Evaluation) */}
-          <div className="p-3.5 rounded-xl bg-gradient-to-br from-indigo-950/50 via-slate-900 to-slate-950 border border-indigo-500/30 space-y-2.5">
+          <div className="p-3.5 rounded-xl bg-teal-50/70 dark:bg-gradient-to-br dark:from-indigo-950/50 dark:via-slate-900 dark:to-slate-950 border border-teal-200 dark:border-indigo-500/30 space-y-2.5 shadow-sm">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-indigo-300 flex items-center gap-1.5 uppercase tracking-wider">
-                <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
+              <span className="text-[11px] font-bold text-teal-800 dark:text-indigo-300 flex items-center gap-1.5 uppercase tracking-wider">
+                <Sparkles className="w-3.5 h-3.5 text-teal-600 dark:text-indigo-400" />
                 1-Click Demo Access
               </span>
-              <span className="text-[10px] text-emerald-400 font-mono">Viva &amp; Testing</span>
+              <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-mono font-bold">Viva &amp; Testing</span>
             </div>
 
             <div className="grid grid-cols-3 gap-1.5">
@@ -116,12 +116,12 @@ export const AuthModal = ({ isOpen, onClose }) => {
                   signInAsDemo('Yaswanth', 'Lead Developer');
                   onClose();
                 }}
-                className="p-2 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-left transition group"
+                className="p-2 rounded-lg bg-white hover:bg-teal-50 dark:bg-indigo-600/20 dark:hover:bg-indigo-600/30 border border-teal-300 dark:border-indigo-500/40 text-left transition group shadow-sm"
               >
-                <div className="text-[11px] font-bold text-white group-hover:text-indigo-200 truncate">
+                <div className="text-[11px] font-bold text-slate-900 dark:text-white group-hover:text-teal-700 dark:group-hover:text-indigo-200 truncate">
                   Yaswanth
                 </div>
-                <div className="text-[9px] text-indigo-300/80 truncate">Lead Dev</div>
+                <div className="text-[9px] text-teal-700 dark:text-indigo-300/80 font-medium truncate">Lead Dev</div>
               </button>
 
               <button
@@ -130,12 +130,12 @@ export const AuthModal = ({ isOpen, onClose }) => {
                   signInAsDemo('Surendra', 'Co-Developer');
                   onClose();
                 }}
-                className="p-2 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-left transition group"
+                className="p-2 rounded-lg bg-white hover:bg-teal-50 dark:bg-indigo-600/20 dark:hover:bg-indigo-600/30 border border-teal-300 dark:border-indigo-500/40 text-left transition group shadow-sm"
               >
-                <div className="text-[11px] font-bold text-white group-hover:text-indigo-200 truncate">
+                <div className="text-[11px] font-bold text-slate-900 dark:text-white group-hover:text-teal-700 dark:group-hover:text-indigo-200 truncate">
                   Surendra
                 </div>
-                <div className="text-[9px] text-indigo-300/80 truncate">Collaborator</div>
+                <div className="text-[9px] text-teal-700 dark:text-indigo-300/80 font-medium truncate">Collaborator</div>
               </button>
 
               <button
@@ -144,41 +144,41 @@ export const AuthModal = ({ isOpen, onClose }) => {
                   signInAsDemo('Faculty Evaluator', 'Evaluator / Examiner');
                   onClose();
                 }}
-                className="p-2 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-left transition group"
+                className="p-2 rounded-lg bg-white hover:bg-emerald-50 dark:bg-emerald-600/20 dark:hover:bg-emerald-600/30 border border-emerald-300 dark:border-emerald-500/40 text-left transition group shadow-sm"
               >
-                <div className="text-[11px] font-bold text-white group-hover:text-emerald-200 truncate">
+                <div className="text-[11px] font-bold text-slate-900 dark:text-white group-hover:text-emerald-700 dark:group-hover:text-emerald-200 truncate">
                   Faculty
                 </div>
-                <div className="text-[9px] text-emerald-300/80 truncate">Examiner</div>
+                <div className="text-[9px] text-emerald-700 dark:text-emerald-300/80 font-medium truncate">Examiner</div>
               </button>
             </div>
 
-            <div className="pt-1.5 border-t border-indigo-500/20 flex items-center justify-between text-[10px] text-slate-400">
-              <span>Demo Pass: <code className="text-indigo-300 font-mono">RecallOS@2026</code></span>
+            <div className="pt-1.5 border-t border-teal-200 dark:border-indigo-500/20 flex items-center justify-between text-[10px] text-slate-600 dark:text-slate-400">
+              <span>Demo Pass: <code className="text-teal-800 dark:text-indigo-300 font-mono font-bold">RecallOS@2026</code></span>
               <button
                 type="button"
                 onClick={() => {
                   setEmail('yaswanth@recallos.dev');
                   setPassword('RecallOS@2026');
                 }}
-                className="text-indigo-400 hover:text-indigo-300 underline"
+                className="text-teal-700 dark:text-indigo-400 hover:underline font-semibold"
               >
                 Auto-fill inputs
               </button>
             </div>
           </div>
 
-          <div className="flex rounded-xl bg-slate-900/80 p-1 border border-slate-800">
+          <div className="flex rounded-xl bg-slate-100 dark:bg-slate-900/80 p-1 border border-slate-200 dark:border-slate-800">
             <button
               type="button"
               onClick={() => {
                 setActiveTab('signin');
                 setErrorMsg('');
               }}
-              className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition ${
+              className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition ${
                 activeTab === 'signin'
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-teal-600 text-white shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               Sign In
@@ -189,10 +189,10 @@ export const AuthModal = ({ isOpen, onClose }) => {
                 setActiveTab('signup');
                 setErrorMsg('');
               }}
-              className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition ${
+              className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition ${
                 activeTab === 'signup'
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-teal-600 text-white shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               Create Account
@@ -200,7 +200,7 @@ export const AuthModal = ({ isOpen, onClose }) => {
           </div>
 
           {errorMsg && (
-            <div className="p-3 rounded-xl bg-rose-950/40 border border-rose-500/30 text-xs text-rose-300 flex items-center gap-2">
+            <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-500/30 text-xs text-rose-700 dark:text-rose-300 flex items-center gap-2 font-medium">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{errorMsg}</span>
             </div>
@@ -209,52 +209,52 @@ export const AuthModal = ({ isOpen, onClose }) => {
           <form onSubmit={handleSubmit} className="space-y-3">
             {activeTab === 'signup' && (
               <div>
-                <label className="block text-xs font-semibold text-slate-400 mb-1">
+                <label className="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">
                   Full Name
                 </label>
                 <div className="relative">
-                  <User className="absolute left-3 top-2.5 w-4 h-4 text-slate-500" />
+                  <User className="absolute left-3 top-2.5 w-4 h-4 text-slate-400 dark:text-slate-500" />
                   <input
                     type="text"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Yaswanth"
-                    className="w-full pl-9 pr-3 py-2 bg-slate-900 border border-slate-700/80 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+                    className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-teal-500"
                   />
                 </div>
               </div>
             )}
 
             <div>
-              <label className="block text-xs font-semibold text-slate-400 mb-1">
+              <label className="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">
                 Email Address
               </label>
               <div className="relative">
-                <Mail className="absolute left-3 top-2.5 w-4 h-4 text-slate-500" />
+                <Mail className="absolute left-3 top-2.5 w-4 h-4 text-slate-400 dark:text-slate-500" />
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="student@example.com"
-                  className="w-full pl-9 pr-3 py-2 bg-slate-900 border border-slate-700/80 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+                  className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-teal-500"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-400 mb-1">
+              <label className="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">
                 Password
               </label>
               <div className="relative">
-                <Lock className="absolute left-3 top-2.5 w-4 h-4 text-slate-500" />
+                <Lock className="absolute left-3 top-2.5 w-4 h-4 text-slate-400 dark:text-slate-500" />
                 <input
                   type="password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full pl-9 pr-3 py-2 bg-slate-900 border border-slate-700/80 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+                  className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-teal-500"
                 />
               </div>
             </div>

@@ -41,8 +41,11 @@ export const ResourceCaptureModal = () => {
     mutationFn: (newResource) => apiService.createResource(newResource),
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['resources'] });
+      queryClient.invalidateQueries({ queryKey: ['graphData'] });
+      queryClient.invalidateQueries({ queryKey: ['quizzes'] });
+      queryClient.invalidateQueries({ queryKey: ['concepts'] });
       incrementLearningTime(data.timeSpentMins);
-      addNotification(`"${data.title.substring(0, 30)}..." captured into Knowledge Vault!`, 'success');
+      addNotification(`⚡ "${data.title.substring(0, 30)}..." captured! Graph, Quizzes & AI Brain synced!`, 'success');
       handleClose();
     },
     onError: (err) => {
@@ -144,12 +147,12 @@ export const ResourceCaptureModal = () => {
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         {/* Quick URL Input & AI Auto-Fill button */}
         <div>
-          <label htmlFor="url-input" className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-            Resource URL <span className="text-rose-400">*</span>
+          <label htmlFor="url-input" className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+            Resource URL <span className="text-rose-500">*</span>
           </label>
           <div className="flex gap-2">
             <div className="relative flex-1">
-              <Link2 className="absolute left-3 top-3 w-4 h-4 text-slate-500" />
+              <Link2 className="absolute left-3 top-3 w-4 h-4 text-slate-400 dark:text-slate-500" />
               <input
                 id="url-input"
                 name="url"
@@ -159,10 +162,10 @@ export const ResourceCaptureModal = () => {
                 placeholder="https://youtube.com/watch?v=... or https://leetcode.com/..."
                 aria-invalid={!!errors.url}
                 aria-describedby={errors.url ? 'url-error' : undefined}
-                className={`w-full pl-9 pr-3 py-2 bg-slate-900 border rounded-xl text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-1 ${
+                className={`w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-900 border rounded-xl text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-1 ${
                   errors.url
                     ? 'border-rose-500/80 focus:border-rose-500 focus:ring-rose-500'
-                    : 'border-slate-700/80 focus:border-indigo-500 focus:ring-indigo-500'
+                    : 'border-slate-300 dark:border-slate-700/80 focus:border-teal-500 focus:ring-teal-500'
                 }`}
               />
             </div>
@@ -173,13 +176,13 @@ export const ResourceCaptureModal = () => {
               icon={Sparkles}
               isLoading={isAnalyzing}
               onClick={handleSmartAnalyze}
-              className="text-indigo-400 hover:text-indigo-300 border-indigo-500/30"
+              className="text-teal-700 dark:text-indigo-400 border-teal-300 dark:border-indigo-500/30"
             >
               AI Auto-Fill
             </Button>
           </div>
           {errors.url && (
-            <p id="url-error" className="flex items-center gap-1 text-xs text-rose-400 mt-1">
+            <p id="url-error" className="flex items-center gap-1 text-xs text-rose-600 dark:text-rose-400 mt-1 font-medium">
               <AlertCircle className="w-3.5 h-3.5" />
               <span>{errors.url}</span>
             </p>
@@ -188,8 +191,8 @@ export const ResourceCaptureModal = () => {
 
         {/* Title */}
         <div>
-          <label htmlFor="title-input" className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-            Resource Title <span className="text-rose-400">*</span>
+          <label htmlFor="title-input" className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+            Resource Title <span className="text-rose-500">*</span>
           </label>
           <input
             id="title-input"
@@ -199,27 +202,27 @@ export const ResourceCaptureModal = () => {
             onChange={handleChange}
             placeholder="e.g. React 19 Reconciliation & Virtual DOM Architecture"
             aria-invalid={!!errors.title}
-            className={`w-full px-3 py-2 bg-slate-900 border rounded-xl text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-1 ${
+            className={`w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border rounded-xl text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-1 ${
               errors.title
                 ? 'border-rose-500/80 focus:border-rose-500 focus:ring-rose-500'
-                : 'border-slate-700/80 focus:border-indigo-500 focus:ring-indigo-500'
+                : 'border-slate-300 dark:border-slate-700/80 focus:border-teal-500 focus:ring-teal-500'
             }`}
           />
-          {errors.title && <p className="text-xs text-rose-400 mt-1">{errors.title}</p>}
+          {errors.title && <p className="text-xs text-rose-600 dark:text-rose-400 mt-1 font-medium">{errors.title}</p>}
         </div>
 
         {/* Platform & Domain Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label htmlFor="platform-select" className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-              Platform Source <span className="text-rose-400">*</span>
+            <label htmlFor="platform-select" className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+              Platform Source <span className="text-rose-500">*</span>
             </label>
             <select
               id="platform-select"
               name="platform"
               value={formData.platform}
               onChange={handleChange}
-              className="w-full px-3 py-2 bg-slate-900 border border-slate-700/80 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-indigo-500"
+              className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-teal-500"
             >
               <option value="YouTube">YouTube Video</option>
               <option value="Medium">Medium Article</option>
@@ -233,15 +236,15 @@ export const ResourceCaptureModal = () => {
           </div>
 
           <div>
-            <label htmlFor="domain-select" className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-              Educational Domain <span className="text-rose-400">*</span>
+            <label htmlFor="domain-select" className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+              Educational Domain <span className="text-rose-500">*</span>
             </label>
             <select
               id="domain-select"
               name="domain"
               value={formData.domain}
               onChange={handleChange}
-              className="w-full px-3 py-2 bg-slate-900 border border-slate-700/80 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-indigo-500"
+              className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-teal-500"
             >
               <option value="Frontend">Frontend Development</option>
               <option value="Backend">Backend & Systems</option>
@@ -256,11 +259,11 @@ export const ResourceCaptureModal = () => {
         {/* Tags & Time Spent */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="sm:col-span-2">
-            <label htmlFor="tags-input" className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-              Tags (comma separated) <span className="text-rose-400">*</span>
+            <label htmlFor="tags-input" className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+              Tags (comma separated) <span className="text-rose-500">*</span>
             </label>
             <div className="relative">
-              <Tag className="absolute left-3 top-3 w-4 h-4 text-slate-500" />
+              <Tag className="absolute left-3 top-3 w-4 h-4 text-slate-400 dark:text-slate-500" />
               <input
                 id="tags-input"
                 name="tags"
@@ -268,18 +271,18 @@ export const ResourceCaptureModal = () => {
                 value={formData.tags}
                 onChange={handleChange}
                 placeholder="react, virtual-dom, performance"
-                className="w-full pl-9 pr-3 py-2 bg-slate-900 border border-slate-700/80 rounded-xl text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+                className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-teal-500"
               />
             </div>
-            {errors.tags && <p className="text-xs text-rose-400 mt-1">{errors.tags}</p>}
+            {errors.tags && <p className="text-xs text-rose-600 dark:text-rose-400 mt-1 font-medium">{errors.tags}</p>}
           </div>
 
           <div>
-            <label htmlFor="time-input" className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-              Time Spent (min) <span className="text-rose-400">*</span>
+            <label htmlFor="time-input" className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+              Time Spent (min) <span className="text-rose-500">*</span>
             </label>
             <div className="relative">
-              <Clock className="absolute left-3 top-3 w-4 h-4 text-slate-500" />
+              <Clock className="absolute left-3 top-3 w-4 h-4 text-slate-400 dark:text-slate-500" />
               <input
                 id="time-input"
                 name="timeSpentMins"
@@ -288,17 +291,17 @@ export const ResourceCaptureModal = () => {
                 max="1440"
                 value={formData.timeSpentMins}
                 onChange={handleChange}
-                className="w-full pl-9 pr-3 py-2 bg-slate-900 border border-slate-700/80 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-indigo-500"
+                className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-teal-500"
               />
             </div>
-            {errors.timeSpentMins && <p className="text-xs text-rose-400 mt-1">{errors.timeSpentMins}</p>}
+            {errors.timeSpentMins && <p className="text-xs text-rose-600 dark:text-rose-400 mt-1 font-medium">{errors.timeSpentMins}</p>}
           </div>
         </div>
 
         {/* Summary & Key Takeaways */}
         <div>
-          <label htmlFor="summary-input" className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-            Key Takeaways & Summary <span className="text-rose-400">*</span>
+          <label htmlFor="summary-input" className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+            Key Takeaways &amp; Summary <span className="text-rose-500">*</span>
           </label>
           <textarea
             id="summary-input"
@@ -307,17 +310,17 @@ export const ResourceCaptureModal = () => {
             value={formData.summary}
             onChange={handleChange}
             placeholder="Write key takeaways or notes to help your future self remember..."
-            className={`w-full px-3 py-2 bg-slate-900 border rounded-xl text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-1 ${
+            className={`w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border rounded-xl text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-1 ${
               errors.summary
                 ? 'border-rose-500/80 focus:border-rose-500'
-                : 'border-slate-700/80 focus:border-indigo-500'
+                : 'border-slate-300 dark:border-slate-700/80 focus:border-teal-500'
             }`}
           ></textarea>
-          {errors.summary && <p className="text-xs text-rose-400 mt-1">{errors.summary}</p>}
+          {errors.summary && <p className="text-xs text-rose-600 dark:text-rose-400 mt-1 font-medium">{errors.summary}</p>}
         </div>
 
         {/* Form Actions */}
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-800">
+        <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200 dark:border-slate-800">
           <Button type="button" variant="ghost" onClick={handleClose}>
             Cancel
           </Button>

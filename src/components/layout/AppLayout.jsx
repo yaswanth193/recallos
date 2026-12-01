@@ -26,7 +26,7 @@ export const AppLayout = () => {
   const { isDatabaseModalOpen, setDatabaseModalOpen, isAuthModalOpen, setAuthModalOpen } = useRecallStore();
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#0C1017] text-slate-100">
+    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-[#0C1017] text-slate-900 dark:text-slate-100 transition-colors duration-200">
       <Header />
 
       <div className="flex-1 flex max-w-[1720px] w-full mx-auto">
@@ -40,7 +40,7 @@ export const AppLayout = () => {
       {/* Mobile Bottom Navigation Bar (Unit II: Responsive Breakpoints) */}
       <nav
         aria-label="Mobile Navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 glass-panel border-t border-slate-800/80 px-2 py-2 flex items-center justify-around"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 glass-panel border-t border-slate-200 dark:border-slate-800/80 bg-white/90 dark:bg-[#0C1017]/90 px-2 py-2 flex items-center justify-around backdrop-blur-md"
       >
         <NavLink
           to="/"

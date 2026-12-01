@@ -107,17 +107,17 @@ export const VaultView = () => {
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 glass-panel p-6 rounded-2xl border border-slate-800">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 glass-panel p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/60 shadow-sm transition-colors">
         <div>
           <div className="flex items-center gap-2">
-            <span className="p-2 rounded-xl bg-cyan-600/20 text-cyan-400 border border-cyan-500/30">
+            <span className="p-2 rounded-xl bg-cyan-50 dark:bg-cyan-600/20 text-cyan-700 dark:text-cyan-400 border border-cyan-200 dark:border-cyan-500/30">
               <FolderLock className="w-5 h-5" />
             </span>
-            <h2 className="text-2xl font-bold text-white tracking-tight">Personal Knowledge Vault</h2>
+            <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Personal Knowledge Vault</h2>
           </div>
-          <p className="text-sm text-slate-400 mt-2 max-w-2xl leading-relaxed">
+          <p className="text-sm text-slate-600 dark:text-slate-400 mt-2 max-w-2xl leading-relaxed font-medium">
             Your single, permanent digital brain. Every tutorial, research paper, video, and notes archive
-            is indexed with retention timelines and spaced revision metadata.
+            is indexed with retention timelines, concept connections, and spaced revision metadata.
           </p>
         </div>
         <Button variant="primary" icon={PlusCircle} onClick={() => setCaptureModalOpen(true)}>
@@ -126,7 +126,7 @@ export const VaultView = () => {
       </div>
 
       {/* Filters Toolbar */}
-      <div className="glass-panel p-4 rounded-2xl border border-slate-800 space-y-3">
+      <div className="glass-panel p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/60 space-y-3 shadow-sm transition-colors">
         <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
           <div className="w-full sm:w-80">
             <SearchInput
@@ -137,26 +137,26 @@ export const VaultView = () => {
             />
           </div>
 
-          <div className="flex items-center gap-2 text-xs text-slate-400 font-mono">
+          <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400 font-mono font-medium">
             <span>Showing:</span>
-            <span className="font-bold text-white">{filteredResources.length}</span>
+            <span className="font-bold text-slate-900 dark:text-white">{filteredResources.length}</span>
             <span>of {resources.length} items</span>
           </div>
         </div>
 
         {/* Filter Pills */}
-        <div className="pt-2 border-t border-slate-800/80 flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mr-1 flex items-center gap-1">
+        <div className="pt-2 border-t border-slate-200 dark:border-slate-800/80 flex flex-wrap items-center gap-2">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mr-1 flex items-center gap-1">
             <Filter className="w-3 h-3" /> Platform:
           </span>
           {PLATFORMS.map((plat) => (
             <button
               key={plat}
               onClick={() => setSelectedPlatform(plat)}
-              className={`px-2.5 py-1 rounded-lg text-xs font-medium transition ${
+              className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
                 selectedPlatform === plat
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-slate-900/80 text-slate-400 hover:text-slate-200 border border-slate-800'
+                  ? 'bg-teal-600 text-white shadow-sm'
+                  : 'bg-slate-100 dark:bg-slate-900/80 text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 border border-slate-200 dark:border-slate-800'
               }`}
             >
               {plat === 'all' ? 'All Platforms' : plat}
@@ -165,17 +165,17 @@ export const VaultView = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mr-1">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mr-1">
             Status:
           </span>
           {STATUSES.map((st) => (
             <button
               key={st}
               onClick={() => setSelectedStatus(st)}
-              className={`px-2.5 py-1 rounded-lg text-xs font-medium transition ${
+              className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
                 selectedStatus === st
-                  ? 'bg-cyan-600 text-white'
-                  : 'bg-slate-900/80 text-slate-400 hover:text-slate-200 border border-slate-800'
+                  ? 'bg-cyan-600 text-white shadow-sm'
+                  : 'bg-slate-100 dark:bg-slate-900/80 text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 border border-slate-200 dark:border-slate-800'
               }`}
             >
               {st === 'all' ? 'All Status' : st}
@@ -186,12 +186,12 @@ export const VaultView = () => {
 
       {/* Grid of Resources */}
       {isLoading ? (
-        <div className="p-16 text-center text-slate-400">Loading your knowledge vault...</div>
+        <div className="p-16 text-center text-slate-500 dark:text-slate-400 font-medium">Loading your knowledge vault...</div>
       ) : filteredResources.length === 0 ? (
-        <div className="glass-panel p-12 text-center rounded-2xl border border-slate-800 space-y-3">
-          <BookOpen className="w-10 h-10 text-slate-500 mx-auto" />
-          <h3 className="text-base font-semibold text-white">No Matching Resources</h3>
-          <p className="text-xs text-slate-400 max-w-sm mx-auto">
+        <div className="glass-panel p-12 text-center rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 space-y-3 shadow-sm">
+          <BookOpen className="w-10 h-10 text-slate-400 mx-auto" />
+          <h3 className="text-base font-bold text-slate-900 dark:text-white">No Matching Resources</h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto font-medium">
             Try adjusting your search filters or capture a new learning link to start building your vault.
           </p>
         </div>
@@ -201,7 +201,7 @@ export const VaultView = () => {
             <Card
               key={item.id}
               onClick={() => handleOpenDetail(item)}
-              className="flex flex-col justify-between group"
+              className="flex flex-col justify-between group cursor-pointer"
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
@@ -211,11 +211,11 @@ export const VaultView = () => {
                   </Badge>
                 </div>
 
-                <h4 className="text-base font-bold text-white group-hover:text-indigo-300 transition line-clamp-2">
+                <h4 className="text-base font-bold text-slate-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-indigo-300 transition line-clamp-2">
                   {item.title}
                 </h4>
 
-                <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed">
+                <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed font-medium">
                   {item.summary}
                 </p>
 
@@ -224,7 +224,7 @@ export const VaultView = () => {
                   {item.extractedConcepts?.slice(0, 3).map((c, i) => (
                     <span
                       key={i}
-                      className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-900 text-slate-300 border border-slate-800"
+                      className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-900 text-teal-800 dark:text-slate-300 border border-slate-200 dark:border-slate-800"
                     >
                       {c}
                     </span>
@@ -232,7 +232,7 @@ export const VaultView = () => {
                 </div>
               </div>
 
-              <div className="pt-4 mt-4 border-t border-slate-800/80 space-y-2">
+              <div className="pt-4 mt-4 border-t border-slate-200 dark:border-slate-800/80 space-y-2">
                 <ProgressBar
                   value={item.masteryScore}
                   size="sm"
@@ -241,10 +241,10 @@ export const VaultView = () => {
                 />
 
                 <div className="flex items-center justify-between text-xs text-slate-500 pt-1">
-                  <span className="flex items-center gap-1 font-mono text-[11px]">
+                  <span className="flex items-center gap-1 font-mono text-[11px] font-medium">
                     <Clock className="w-3 h-3" /> {item.timeSpentMins}m
                   </span>
-                  <span className="text-indigo-400 hover:text-indigo-300 font-medium inline-flex items-center gap-1 text-[11px]">
+                  <span className="text-teal-600 dark:text-indigo-400 hover:text-teal-700 font-bold inline-flex items-center gap-1 text-[11px]">
                     <Eye className="w-3.5 h-3.5" /> Inspect
                   </span>
                 </div>

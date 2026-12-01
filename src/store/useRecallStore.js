@@ -10,8 +10,42 @@ import { create } from 'zustand';
 import { MOCK_BRAIN_KNOWLEDGE_BASE } from '../services/mockData';
 import { generateBrainResponse } from '../services/aiBrainEngine';
 
-export const useRecallStore = create((set, get) => ({
-  // Filter & Search State
+export const useRecallStore = create((set, get) => {
+  const initialTheme = typeof window !== 'undefined'
+    ? localStorage.getItem('recallos_theme') || 'light'
+    : 'light';
+
+  // Apply to documentElement immediately
+  if (typeof document !== 'undefined') {
+    if (initialTheme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }
+
+  return {
+    // Theme State: 'light' (Bright) vs 'dark'
+    theme: initialTheme,
+    setTheme: (theme) => {
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('recallos_theme', theme);
+      }
+      if (typeof document !== 'undefined') {
+        if (theme === 'dark') {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      }
+      set({ theme });
+    },
+    toggleTheme: () => {
+      const next = get().theme === 'dark' ? 'light' : 'dark';
+      get().setTheme(next);
+    },
+
+    // Filter & Search State
   searchQuery: '',
   setSearchQuery: (query) => set({ searchQuery: query }),
 
@@ -132,4 +166,9 @@ export const useRecallStore = create((set, get) => ({
         totalMinutesLearned: state.userStats.totalMinutesLearned + mins,
       },
     })),
-}));
+
+  // Real-time notification when capture updates Graph, Quizzes, AI
+  lastSyncDetails: null,
+  setLastSyncDetails: (details) => set({ lastSyncDetails: details }),
+};
+});
