@@ -67,12 +67,12 @@ RecallOS doesn't just mention the syllabus — it contains a **dedicated interac
 
 ---
 
-## 👥 Project Team & Module Ownership
+## 👥 Project Team & Module-Wise Division (For Presentation)
 
-| Contributor | GitHub Profile | Owned Modules & Contributions |
+| Presenter / Contributor | GitHub Profile | Assigned Modules & Engineering Ownership |
 | :--- | :--- | :--- |
-| **Yaswanth** *(Lead Developer)* | [@yaswanth193](https://github.com/yaswanth193) | • Chrome Screen Capture & Universal Auto-Tracker Extension (`/extension`)<br>• Smart Learning Tracker Dashboard (`/tracker`)<br>• Personal Knowledge Vault with Debounced Search (`/vault`)<br>• React 19 SPA Architecture & Vercel Deployment |
-| **Surendra Golakoti** *(Co-Developer)* | [@surendragolakoti75](https://github.com/surendragolakoti75) | • Adaptive Quiz & Spaced Repetition SM-2 Engine (`/quiz`)<br>• Knowledge Gap Radar Multi-Axis Telemetry (`/radar`)<br>• Supabase PostgreSQL Database Schema & Security RLS Policies<br>• Interactive Knowledge Graph Visualizer (`/graph`) |
+| **Yaswanth** *(Lead Developer)* | [@yaswanth193](https://github.com/yaswanth193) | 1. **Dashboard Overview (`/`) & Bright/Dark Theme UI** — Command center, streaks, responsive layout & theme switcher<br>2. **What We Learnt Today (`/today`)** — Chronological daily timeline, detailed descriptions & 2-min recall flashcards<br>3. **Smart Learning Tracker (`/tracker`) & Chrome Extension (`/extension`)** — Auto-capture + 4-Layer Privacy Guard<br>4. **AI Knowledge Builder (`/builder`)** — Automated takeaways & concept extraction from raw notes<br>5. **Personal Knowledge Vault (`/vault`)** — Debounced search, filters & resource inspection modals |
+| **Surendra Golakoti** *(Co-Developer)* | [@surendragolakoti75](https://github.com/surendragolakoti75) | 1. **Interactive Knowledge Graph (`/graph`)** — Native SVG concept network with live capture sync & mastery rings<br>2. **Ask Your Brain (`/brain`)** — Grounded RAG AI assistant over Vault & Daily Learnings with citations<br>3. **Knowledge Gap Radar (`/radar`)** — Multi-axis SVG skill polygon & `<60%` weak-spot diagnostics<br>4. **Adaptive Quiz & Revision (`/quiz` & `/quiz/today`)** — Auto-generated quizzes, SM-2 engine & live mastery recalibration<br>5. **Supabase PostgreSQL Backend & Reactive Pipeline** — Schema, RLS policies, Auth & cross-module sync |
 
 ---
 
