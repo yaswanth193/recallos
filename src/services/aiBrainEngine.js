@@ -180,8 +180,75 @@ useEffect(() => {
   }
 ];
 
-export const generateBrainResponse = (userQuery, trackedResources = [], userStats = {}) => {
+export const generateBrainResponse = (
+  userQuery,
+  trackedResources = [],
+  userStats = {},
+  dailyNotes = []
+) => {
   const query = userQuery.trim().toLowerCase();
+  const todayKey = new Date().toLocaleDateString('en-CA');
+
+  // 0. Daily Recall / "What did I learn today?" queries
+  if (
+    query.includes('today') ||
+    query.includes('learnt today') ||
+    query.includes('learned today') ||
+    query.includes('daily recap') ||
+    query.includes('this week')
+  ) {
+    const todayNotes = (dailyNotes || []).filter((n) => n.date === todayKey);
+    const todayResources = (trackedResources || []).filter((r) => {
+      const rawDate = r.capturedAt || r.captured_at;
+      if (!rawDate) return false;
+      const d = new Date(rawDate);
+      return !Number.isNaN(d.getTime()) && d.toLocaleDateString('en-CA') === todayKey;
+    });
+
+    if (todayNotes.length === 0 && todayResources.length === 0) {
+      return {
+        answer: `You haven't logged any entries under **What We Learnt Today (${todayKey})** yet.
+
+### Quick Ways to Record Today's Learning:
+1. Open the **Learnt Today** tab (\`/today\`) and jot down one key takeaway in your own words.
+2. Or visit **Smart Tracker** (\`/tracker\`) / use the Chrome Extension while studying — every captured session automatically appears in today's recap!`,
+        citations: [{ source: 'Daily Recall Journal', platform: 'RecallOS', anchor: '/today' }],
+      };
+    }
+
+    const sections = [];
+    if (todayNotes.length > 0) {
+      sections.push(
+        `### Daily Takeaways Written Today (${todayNotes.length}):\n` +
+          todayNotes
+            .map((n, i) => `${i + 1}. **${n.title}** (${n.domain}) — ${n.takeaway}`)
+            .join('\n')
+      );
+    }
+    if (todayResources.length > 0) {
+      sections.push(
+        `### Auto-Captured Study Sessions Today (${todayResources.length}):\n` +
+          todayResources
+            .map(
+              (r, i) =>
+                `${i + 1}. **${r.title}** (${r.platform}, ${r.timeSpentMins || 20}m) — ${r.summary || 'Captured to Vault'}`
+            )
+            .join('\n')
+      );
+    }
+
+    const totalTodayMins =
+      todayNotes.reduce((s, n) => s + (Number(n.timeSpentMins) || 0), 0) +
+      todayResources.reduce((s, r) => s + (Number(r.timeSpentMins) || 0), 0);
+
+    return {
+      answer: `Here is your **Daily Learning Recap for ${todayKey}** (~${totalTodayMins} mins total):\n\n${sections.join('\n\n')}\n\nWant to lock these in before logging off? Open **Adaptive Quiz** with the **Today's Learnings** filter!`,
+      citations: [
+        ...todayNotes.map((n) => ({ source: n.title, platform: 'Daily Recall', anchor: '/today' })),
+        ...todayResources.map((r) => ({ source: r.title, platform: r.platform, anchor: r.url || '/vault' })),
+      ],
+    };
+  }
 
   // 1. User asking about their tracking list or study history
   if (

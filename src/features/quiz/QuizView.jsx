@@ -9,6 +9,7 @@
  * - Real-time auto-sync with captured sessions & light/bright mode styling
  */
 import React, { useState, useEffect } from 'react';
+import { useParams } from 'react-router-dom';
 import { Card } from '../../components/common/Card';
 import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
@@ -30,6 +31,7 @@ import {
 } from 'lucide-react';
 
 export const QuizView = () => {
+  const { topicId } = useParams();
   const queryClient = useQueryClient();
   const { addNotification } = useNotification();
 
@@ -38,8 +40,14 @@ export const QuizView = () => {
   const [isAnswerSubmitted, setIsAnswerSubmitted] = useState(false);
   const [userScore, setUserScore] = useState(0);
   const [isQuizFinished, setIsQuizFinished] = useState(false);
-  const [activeTopicFilter, setActiveTopicFilter] = useState('all');
+  const [activeTopicFilter, setActiveTopicFilter] = useState(topicId || 'all');
   const [newQuizAlert, setNewQuizAlert] = useState(null);
+
+  useEffect(() => {
+    if (topicId) {
+      setActiveTopicFilter(topicId);
+    }
+  }, [topicId]);
 
   const { data: questions = [], isLoading, refetch } = useQuery({
     queryKey: ['quizzes', activeTopicFilter],
@@ -178,6 +186,7 @@ export const QuizView = () => {
             className="px-3.5 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:border-teal-500 shadow-sm"
           >
             <option value="all">All Topics (Adaptive)</option>
+            <option value="today">Today&apos;s Learnings (Daily Recap Quiz)</option>
             {concepts.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name} ({c.masteryScore}%{c.masteryScore < 60 ? ' - Gap' : ''})

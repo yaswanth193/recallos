@@ -14,6 +14,7 @@ import { AuthModal } from '../../features/auth/AuthModal';
 import { useRecallStore } from '../../store/useRecallStore';
 import {
   LayoutDashboard,
+  CalendarCheck2,
   Compass,
   FolderLock,
   Network,
@@ -52,6 +53,17 @@ export const AppLayout = () => {
         >
           <LayoutDashboard className="w-5 h-5" />
           <span>Overview</span>
+        </NavLink>
+        <NavLink
+          to="/today"
+          className={({ isActive }) =>
+            `flex flex-col items-center gap-1 text-[10px] font-medium p-1.5 rounded-lg ${
+              isActive ? 'text-teal-500' : 'text-slate-400'
+            }`
+          }
+        >
+          <CalendarCheck2 className="w-5 h-5" />
+          <span>Today</span>
         </NavLink>
         <NavLink
           to="/tracker"

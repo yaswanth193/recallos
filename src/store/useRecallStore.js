@@ -104,17 +104,20 @@ export const useRecallStore = create((set, get) => {
       isBrainThinking: true,
     }));
 
-    // Intelligent RAG matching against indexed knowledge & real tracking list
+    // Intelligent RAG matching against indexed knowledge, daily notes & real tracking list
     setTimeout(() => {
       let storedResources = [];
+      let storedDailyNotes = [];
       try {
         const raw = localStorage.getItem('recallos_resources_v1');
         if (raw) storedResources = JSON.parse(raw);
+        const rawDaily = localStorage.getItem('recallos_daily_notes_v1');
+        if (rawDaily) storedDailyNotes = JSON.parse(rawDaily);
       } catch (e) {
         console.warn('Error reading stored resources:', e);
       }
 
-      const result = generateBrainResponse(userQuery, storedResources, get().userStats);
+      const result = generateBrainResponse(userQuery, storedResources, get().userStats, storedDailyNotes);
 
       const assistantMsg = {
         id: `msg-${Date.now() + 1}`,

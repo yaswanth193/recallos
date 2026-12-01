@@ -22,10 +22,10 @@ import {
 } from 'lucide-react';
 
 const SUGGESTED_QUERIES = [
+  'What did I learn today? Give me a recap',
   'What have I tracked recently in my study list?',
   'Why does useEffect need a cleanup function?',
   'How does the Two Sum hash map solution work?',
-  'What are the rules of reconciliation in Virtual DOM?',
   'What are my current knowledge gaps?',
 ];
 

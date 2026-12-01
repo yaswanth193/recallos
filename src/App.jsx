@@ -6,6 +6,9 @@ import { AppLayout } from './components/layout/AppLayout';
 const DashboardView = lazy(() =>
   import('./features/dashboard/DashboardView').then((m) => ({ default: m.DashboardView }))
 );
+const TodayView = lazy(() =>
+  import('./features/today/TodayView').then((m) => ({ default: m.TodayView }))
+);
 const TrackerView = lazy(() =>
   import('./features/tracker/TrackerView').then((m) => ({ default: m.TrackerView }))
 );
@@ -43,6 +46,9 @@ export function App() {
           <Route path="/" element={<AppLayout />}>
             {/* 1. Dashboard Overview */}
             <Route index element={<DashboardView />} />
+
+            {/* What We Learnt Today (Daily Recall) */}
+            <Route path="today" element={<TodayView />} />
 
             {/* 2. Smart Learning Tracker */}
             <Route path="tracker" element={<TrackerView />} />

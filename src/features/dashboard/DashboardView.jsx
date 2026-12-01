@@ -6,14 +6,15 @@
  * - Unit III: Derived state & local/global sync
  * - Unit V: React Query client-server data synchronization
  */
-import React, { useMemo, useEffect } from 'react';
+import React, { useMemo, useEffect, useState } from 'react';
 import { Card } from '../../components/common/Card';
 import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
 import { ProgressBar } from '../../components/common/ProgressBar';
 import { useRecallStore } from '../../store/useRecallStore';
-import { apiService } from '../../services/apiService';
-import { useQuery } from '@tanstack/react-query';
+import { apiService, getLocalDateKey } from '../../services/apiService';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useNotification } from '../../context/NotificationContext';
 import { useNavigate } from 'react-router-dom';
 import {
   Compass,
@@ -30,11 +31,19 @@ import {
   ArrowRight,
   Sparkles,
   BookOpen,
+  CalendarCheck2,
+  Lightbulb,
+  PlusCircle,
 } from 'lucide-react';
 
 export const DashboardView = () => {
   const navigate = useNavigate();
-  const { userStats, setCaptureModalOpen } = useRecallStore();
+  const queryClient = useQueryClient();
+  const { addNotification } = useNotification();
+  const { userStats, setCaptureModalOpen, incrementLearningTime } = useRecallStore();
+
+  const [quickTilTitle, setQuickTilTitle] = useState('');
+  const [quickTilTakeaway, setQuickTilTakeaway] = useState('');
 
   const { data: resources = [], refetch: refetchResources } = useQuery({
     queryKey: ['resources'],
@@ -46,14 +55,36 @@ export const DashboardView = () => {
     queryFn: apiService.getConcepts,
   });
 
+  const todayKey = useMemo(() => getLocalDateKey(), []);
+  const { data: todayData, refetch: refetchToday } = useQuery({
+    queryKey: ['dailyLearnings', todayKey],
+    queryFn: () => apiService.getDailyLearnings(todayKey),
+  });
+
+  const quickTilMutation = useMutation({
+    mutationFn: (payload) => apiService.addDailyLearning(payload),
+    onSuccess: (entry) => {
+      queryClient.invalidateQueries({ queryKey: ['dailyLearnings'] });
+      queryClient.invalidateQueries({ queryKey: ['dailyHistory'] });
+      queryClient.invalidateQueries({ queryKey: ['graphData'] });
+      queryClient.invalidateQueries({ queryKey: ['quizzes'] });
+      queryClient.invalidateQueries({ queryKey: ['concepts'] });
+      incrementLearningTime(entry.timeSpentMins);
+      addNotification(`Logged "${entry.title}" to Today's Learnings!`, 'success');
+      setQuickTilTitle('');
+      setQuickTilTakeaway('');
+    },
+  });
+
   useEffect(() => {
     const handleSync = () => {
       refetchResources();
       refetchConcepts();
+      refetchToday();
     };
     window.addEventListener('recallos-sync-event', handleSync);
     return () => window.removeEventListener('recallos-sync-event', handleSync);
-  }, [refetchResources, refetchConcepts]);
+  }, [refetchResources, refetchConcepts, refetchToday]);
 
   // Derived revision items due for review
   const revisionDueItems = useMemo(() => {
@@ -175,6 +206,96 @@ export const DashboardView = () => {
           </div>
         </Card>
       </div>
+
+      {/* What We Learnt Today — Quick Daily Recall Widget */}
+      <Card className="p-5 sm:p-6 border-teal-300/80 dark:border-teal-500/30 bg-gradient-to-r from-teal-50/80 via-white to-indigo-50/50 dark:from-slate-900/90 dark:via-slate-900/80 dark:to-teal-950/20">
+        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
+          <div className="lg:w-5/12 space-y-2.5">
+            <div className="flex items-center gap-2">
+              <span className="p-2 rounded-xl bg-teal-600/10 text-teal-700 dark:bg-teal-500/20 dark:text-teal-300 border border-teal-500/30">
+                <CalendarCheck2 className="w-4 h-4" />
+              </span>
+              <div>
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  What We Learnt Today
+                </h3>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
+                  {todayData?.notes?.length || 0} takeaways • {todayData?.resources?.length || 0} tracked sessions • {todayData?.totalMinutes || 0}m today
+                </p>
+              </div>
+            </div>
+
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-medium">
+              Jot down 1 key takeaway before the day ends so RecallOS saves it by date and syncs it into your Graph &amp; Quizzes.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={BookOpen}
+                onClick={() => navigate('/today')}
+                className="text-xs"
+              >
+                Open Daily Journal
+              </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                icon={HelpCircle}
+                onClick={() => navigate('/quiz/today')}
+                className="text-xs"
+              >
+                Quiz Today
+              </Button>
+            </div>
+          </div>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!quickTilTitle.trim() || !quickTilTakeaway.trim()) {
+                addNotification('Enter both a topic and what you learnt today.', 'error');
+                return;
+              }
+              quickTilMutation.mutate({
+                title: quickTilTitle,
+                takeaway: quickTilTakeaway,
+                domain: 'General',
+                date: todayKey,
+              });
+            }}
+            className="lg:w-7/12 space-y-2.5"
+          >
+            <div className="flex flex-col sm:flex-row gap-2">
+              <input
+                type="text"
+                value={quickTilTitle}
+                onChange={(e) => setQuickTilTitle(e.target.value)}
+                placeholder="Topic learnt today (e.g. Binary Search Overflow Fix)..."
+                className="flex-1 px-3 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-teal-500"
+              />
+              <Button
+                type="submit"
+                variant="emerald"
+                size="sm"
+                icon={PlusCircle}
+                isLoading={quickTilMutation.isPending}
+                className="shrink-0"
+              >
+                Save Today&apos;s Learning
+              </Button>
+            </div>
+            <input
+              type="text"
+              value={quickTilTakeaway}
+              onChange={(e) => setQuickTilTakeaway(e.target.value)}
+              placeholder="Write 1 sentence takeaway in your own words to lock it in..."
+              className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-slate-200 placeholder-slate-400 focus:outline-none focus:border-teal-500"
+            />
+          </form>
+        </div>
+      </Card>
 
       {/* 2-Column Section: Revision Queue & Knowledge Map Snapshot */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">

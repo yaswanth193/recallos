@@ -2,6 +2,7 @@ import React from 'react';
 import { NavLink } from 'react-router-dom';
 import {
   LayoutDashboard,
+  CalendarCheck2,
   Compass,
   Cpu,
   FolderLock,
@@ -15,6 +16,7 @@ import {
 
 const NAV_ITEMS = [
   { path: '/', label: 'Dashboard', icon: LayoutDashboard },
+  { path: '/today', label: 'Learnt Today', icon: CalendarCheck2, badge: 'Daily' },
   { path: '/tracker', label: 'Smart Tracker', icon: Compass, badge: 'Capture' },
   { path: '/builder', label: 'AI Knowledge Builder', icon: Cpu, badge: 'AI' },
   { path: '/vault', label: 'Knowledge Vault', icon: FolderLock },

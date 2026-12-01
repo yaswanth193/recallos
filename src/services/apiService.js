@@ -21,6 +21,15 @@ const STORAGE_KEYS = {
   QUIZZES: 'recallos_quizzes_v1',
   GRAPH_NODES: 'recallos_graph_nodes_v1',
   GRAPH_EDGES: 'recallos_graph_edges_v1',
+  DAILY_NOTES: 'recallos_daily_notes_v1',
+};
+
+export const getLocalDateKey = (dateInput = new Date()) => {
+  const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
+  if (Number.isNaN(d.getTime())) {
+    return new Date().toLocaleDateString('en-CA');
+  }
+  return d.toLocaleDateString('en-CA'); // YYYY-MM-DD in user's local timezone
 };
 
 const getStoredData = (key, fallback) => {
@@ -57,6 +66,25 @@ if (typeof window !== 'undefined') {
   }
   if (!localStorage.getItem(STORAGE_KEYS.GRAPH_EDGES)) {
     setStoredData(STORAGE_KEYS.GRAPH_EDGES, GRAPH_EDGES);
+  }
+  if (!localStorage.getItem(STORAGE_KEYS.DAILY_NOTES)) {
+    const yesterday = new Date(Date.now() - 86400000);
+    setStoredData(STORAGE_KEYS.DAILY_NOTES, [
+      {
+        id: 'til-seed-1',
+        date: getLocalDateKey(yesterday),
+        title: 'useEffect Cleanup Prevents Stale Async Race Conditions',
+        takeaway:
+          'Returning a cleanup function (or AbortController.abort()) ensures outdated API responses from fast filter changes never overwrite newer UI state.',
+        domain: 'Frontend',
+        tags: ['react', 'useeffect', 'cleanup'],
+        extractedConcepts: ['Effect Cleanup', 'Stale Closures'],
+        confidence: 'confident',
+        recalled: true,
+        timeSpentMins: 25,
+        createdAt: yesterday.toISOString(),
+      },
+    ]);
   }
 }
 
@@ -221,6 +249,7 @@ function generateQuizzesForResource(resource) {
       difficulty: 'Intermediate',
       isCustomGenerated: true,
       capturedFrom: title,
+      capturedDate: getLocalDateKey(resource.capturedAt || new Date()),
     });
     generatedQuestions.push({
       id: `q-gen-${Date.now()}-2`,
@@ -238,6 +267,7 @@ function generateQuizzesForResource(resource) {
       difficulty: 'Intermediate',
       isCustomGenerated: true,
       capturedFrom: title,
+      capturedDate: getLocalDateKey(resource.capturedAt || new Date()),
     });
   } else if (
     resource.platform === 'YouTube' ||
@@ -260,6 +290,7 @@ function generateQuizzesForResource(resource) {
       difficulty: 'Intermediate',
       isCustomGenerated: true,
       capturedFrom: title,
+      capturedDate: getLocalDateKey(resource.capturedAt || new Date()),
     });
     generatedQuestions.push({
       id: `q-gen-${Date.now()}-2`,
@@ -277,6 +308,7 @@ function generateQuizzesForResource(resource) {
       difficulty: 'Advanced',
       isCustomGenerated: true,
       capturedFrom: title,
+      capturedDate: getLocalDateKey(resource.capturedAt || new Date()),
     });
   } else {
     // General technical question
@@ -296,6 +328,7 @@ function generateQuizzesForResource(resource) {
       difficulty: 'Intermediate',
       isCustomGenerated: true,
       capturedFrom: title,
+      capturedDate: getLocalDateKey(resource.capturedAt || new Date()),
     });
   }
 
@@ -524,6 +557,36 @@ export const apiService = {
     if (!topicFilter || topicFilter === 'all') {
       return deepCopy(all);
     }
+
+    if (topicFilter === 'today') {
+      const todayKey = getLocalDateKey();
+      const dailyNotes = getStoredData(STORAGE_KEYS.DAILY_NOTES, []).filter((n) => n.date === todayKey);
+      const resources = (await this.getResources()).filter(
+        (r) => getLocalDateKey(r.capturedAt || r.captured_at) === todayKey
+      );
+      const todayTerms = new Set(
+        [
+          ...dailyNotes.flatMap((n) => [n.title, ...(n.extractedConcepts || []), ...(n.tags || [])]),
+          ...resources.flatMap((r) => [r.title, ...(r.extractedConcepts || []), ...(r.tags || [])]),
+        ]
+          .filter(Boolean)
+          .map((t) => t.toLowerCase())
+      );
+
+      const todayFiltered = all.filter(
+        (q) =>
+          q.capturedDate === todayKey ||
+          Array.from(todayTerms).some(
+            (term) =>
+              term.length > 2 &&
+              ((q.topic && q.topic.toLowerCase().includes(term)) ||
+                (q.capturedFrom && q.capturedFrom.toLowerCase().includes(term)) ||
+                (q.conceptId && q.conceptId.toLowerCase().includes(term)))
+          )
+      );
+      return deepCopy(todayFiltered.length > 0 ? todayFiltered : all);
+    }
+
     const concepts = getStoredData(STORAGE_KEYS.CONCEPTS, INITIAL_CONCEPTS);
     const matchedConcept = concepts.find(
       (c) => c.id === topicFilter || c.name.toLowerCase() === topicFilter.toLowerCase()
@@ -539,6 +602,183 @@ export const apiService = {
         (firstWord && firstWord.length > 2 && q.topic?.toLowerCase().includes(firstWord))
     );
     return deepCopy(filtered.length > 0 ? filtered : all);
+  },
+
+  // GET /api/daily/:date — What We Learnt Today & Daily Recall
+  async getDailyLearnings(dateStr = getLocalDateKey()) {
+    const allNotes = getStoredData(STORAGE_KEYS.DAILY_NOTES, []);
+    const notes = allNotes.filter((n) => n.date === dateStr);
+    const allResources = await this.getResources();
+    const dayResources = allResources.filter(
+      (r) => getLocalDateKey(r.capturedAt || r.captured_at) === dateStr
+    );
+
+    const totalMinutes =
+      notes.reduce((sum, n) => sum + (Number(n.timeSpentMins) || 0), 0) +
+      dayResources.reduce((sum, r) => sum + (Number(r.timeSpentMins) || 0), 0);
+
+    const concepts = Array.from(
+      new Set([
+        ...notes.flatMap((n) => n.extractedConcepts || []),
+        ...dayResources.flatMap((r) => r.extractedConcepts || []),
+      ])
+    );
+
+    const recalledCount = notes.filter((n) => n.recalled).length;
+
+    return {
+      date: dateStr,
+      notes: deepCopy(notes),
+      resources: deepCopy(dayResources),
+      totalMinutes,
+      recalledCount,
+      concepts,
+    };
+  },
+
+  // GET /api/daily/history — Summary across dates for calendar/timeline switching
+  async getDailyHistorySummary() {
+    const allNotes = getStoredData(STORAGE_KEYS.DAILY_NOTES, []);
+    const allResources = await this.getResources();
+    const todayKey = getLocalDateKey();
+    const yesterdayKey = getLocalDateKey(new Date(Date.now() - 86400000));
+
+    const dateMap = new Map();
+    const ensure = (d) => {
+      if (!dateMap.has(d)) {
+        dateMap.set(d, { date: d, notesCount: 0, resourcesCount: 0, totalMinutes: 0, recalledCount: 0 });
+      }
+      return dateMap.get(d);
+    };
+
+    ensure(todayKey);
+    ensure(yesterdayKey);
+
+    allNotes.forEach((n) => {
+      const bucket = ensure(n.date || todayKey);
+      bucket.notesCount += 1;
+      bucket.totalMinutes += Number(n.timeSpentMins) || 0;
+      if (n.recalled) bucket.recalledCount += 1;
+    });
+
+    allResources.forEach((r) => {
+      const d = getLocalDateKey(r.capturedAt || r.captured_at);
+      const bucket = ensure(d);
+      bucket.resourcesCount += 1;
+      bucket.totalMinutes += Number(r.timeSpentMins) || 0;
+    });
+
+    return Array.from(dateMap.values())
+      .sort((a, b) => b.date.localeCompare(a.date))
+      .map((item) => ({
+        ...item,
+        label:
+          item.date === todayKey
+            ? 'Today'
+            : item.date === yesterdayKey
+            ? 'Yesterday'
+            : new Date(item.date + 'T00:00:00').toLocaleDateString(undefined, {
+                month: 'short',
+                day: 'numeric',
+              }),
+      }));
+  },
+
+  // POST /api/daily — Add a "What I Learnt Today" takeaway & sync everywhere
+  async addDailyLearning({
+    title,
+    takeaway,
+    domain = 'General',
+    tags = [],
+    confidence = 'confident',
+    timeSpentMins = 15,
+    date = getLocalDateKey(),
+  }) {
+    const cleanTitle = (title || '').trim();
+    const cleanTakeaway = (takeaway || '').trim();
+    const cleanTags = Array.isArray(tags)
+      ? tags
+      : String(tags || '')
+          .split(',')
+          .map((t) => t.trim().toLowerCase())
+          .filter(Boolean);
+
+    const extractedConcepts =
+      cleanTags.length > 0
+        ? cleanTags.slice(0, 3).map((t) => t.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()))
+        : [cleanTitle];
+
+    const masteryScore = confidence === 'confident' ? 82 : confidence === 'clicked' ? 68 : 48;
+
+    const entry = {
+      id: `til-${Date.now()}`,
+      date,
+      title: cleanTitle,
+      takeaway: cleanTakeaway,
+      domain,
+      tags: cleanTags,
+      extractedConcepts,
+      confidence,
+      recalled: false,
+      timeSpentMins: Number(timeSpentMins) || 15,
+      createdAt: new Date().toISOString(),
+    };
+
+    const existing = getStoredData(STORAGE_KEYS.DAILY_NOTES, []);
+    setStoredData(STORAGE_KEYS.DAILY_NOTES, [entry, ...existing]);
+
+    // Feed directly into Knowledge Graph & Quiz Generator
+    const syncPayload = {
+      title: cleanTitle,
+      platform: 'Daily Recall',
+      domain,
+      summary: cleanTakeaway,
+      notes: cleanTakeaway,
+      tags: cleanTags,
+      extractedConcepts,
+      masteryScore,
+      capturedAt: new Date().toISOString(),
+    };
+
+    const graphSyncResult = syncResourceWithGraph(syncPayload);
+    const generatedQuizzes = generateQuizzesForResource(syncPayload);
+
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(
+        new CustomEvent('recallos-sync-event', {
+          detail: {
+            dailyEntry: entry,
+            resource: syncPayload,
+            graph: graphSyncResult,
+            quizzesCount: generatedQuizzes.length,
+          },
+        })
+      );
+    }
+
+    return deepCopy(entry);
+  },
+
+  // PATCH /api/daily/:id/recall — Toggle recalled state for nightly review
+  async toggleDailyNoteRecalled(id) {
+    const existing = getStoredData(STORAGE_KEYS.DAILY_NOTES, []);
+    const updated = existing.map((n) => (n.id === id ? { ...n, recalled: !n.recalled } : n));
+    setStoredData(STORAGE_KEYS.DAILY_NOTES, updated);
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('recallos-sync-event', { detail: { dailyRecalled: id } }));
+    }
+    return deepCopy(updated.find((n) => n.id === id));
+  },
+
+  // DELETE /api/daily/:id
+  async deleteDailyLearning(id) {
+    const existing = getStoredData(STORAGE_KEYS.DAILY_NOTES, []);
+    const updated = existing.filter((n) => n.id !== id);
+    setStoredData(STORAGE_KEYS.DAILY_NOTES, updated);
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('recallos-sync-event', { detail: { dailyDeleted: id } }));
+    }
+    return { success: true, id };
   },
 
   // POST /api/ai/analyze-url
