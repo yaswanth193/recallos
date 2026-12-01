@@ -67,22 +67,65 @@ if (typeof window !== 'undefined') {
   if (!localStorage.getItem(STORAGE_KEYS.GRAPH_EDGES)) {
     setStoredData(STORAGE_KEYS.GRAPH_EDGES, GRAPH_EDGES);
   }
-  if (!localStorage.getItem(STORAGE_KEYS.DAILY_NOTES)) {
+  const existingDaily = getStoredData(STORAGE_KEYS.DAILY_NOTES, null);
+  const now = new Date();
+  const todayKey = getLocalDateKey(now);
+  if (!existingDaily || (existingDaily.length === 1 && existingDaily[0]?.id === 'til-seed-1')) {
+    const morning = new Date(`${todayKey}T09:45:00`);
+    const afternoon = new Date(`${todayKey}T14:20:00`);
     const yesterday = new Date(Date.now() - 86400000);
+    const yestKey = getLocalDateKey(yesterday);
+    const yestAfternoon = new Date(`${yestKey}T16:10:00`);
+
     setStoredData(STORAGE_KEYS.DAILY_NOTES, [
       {
+        id: 'til-seed-today-2',
+        date: todayKey,
+        studiedTime: '14:20',
+        title: 'Two Sum Single-Pass Hash Map Optimization',
+        takeaway: 'Using a Hash Map lowers lookup of (target - num) to O(1), cutting total runtime from O(N^2) to O(N).',
+        description:
+          'Learnt how brute-force nested loops check every pair in quadratic time. By storing each visited element and its index inside a JavaScript Map, we check whether the complement already exists in a single pass. Edge cases covered: duplicate values (e.g., [3,3] with target 6) work cleanly because we check before inserting the current index.',
+        domain: 'Data Structures',
+        tags: ['dsa', 'leetcode', 'hash-map'],
+        extractedConcepts: ['Hash Map Invariant', 'Time Complexity O(N)'],
+        confidence: 'confident',
+        recalled: false,
+        timeSpentMins: 30,
+        createdAt: afternoon.toISOString(),
+      },
+      {
+        id: 'til-seed-today-1',
+        date: todayKey,
+        studiedTime: '09:45',
+        title: 'React Reconciliation & Stable Key Prop Architecture',
+        takeaway: 'Unique, stable keys help React match Virtual DOM fiber nodes accurately instead of destroying and recreating DOM elements.',
+        description:
+          'Explored how React diffing compares trees level-by-level. When array indices are used as keys and items are inserted or sorted, React misidentifies sibling components and leaks stale input state. Using database IDs guarantees minimal DOM mutations and preserves component state.',
+        domain: 'Frontend',
+        tags: ['react', 'virtual-dom', 'reconciliation'],
+        extractedConcepts: ['Virtual DOM', 'Reconciliation'],
+        confidence: 'clicked',
+        recalled: false,
+        timeSpentMins: 25,
+        createdAt: morning.toISOString(),
+      },
+      {
         id: 'til-seed-1',
-        date: getLocalDateKey(yesterday),
+        date: yestKey,
+        studiedTime: '16:10',
         title: 'useEffect Cleanup Prevents Stale Async Race Conditions',
         takeaway:
           'Returning a cleanup function (or AbortController.abort()) ensures outdated API responses from fast filter changes never overwrite newer UI state.',
+        description:
+          'Studied why fast consecutive state updates can cause earlier fetch requests to resolve last. Implementing an ignore flag or AbortController inside the useEffect return callback cleanly cancels obsolete network work on re-render or unmount.',
         domain: 'Frontend',
         tags: ['react', 'useeffect', 'cleanup'],
         extractedConcepts: ['Effect Cleanup', 'Stale Closures'],
         confidence: 'confident',
         recalled: true,
         timeSpentMins: 25,
-        createdAt: yesterday.toISOString(),
+        createdAt: yestAfternoon.toISOString(),
       },
     ]);
   }
@@ -604,7 +647,7 @@ export const apiService = {
     return deepCopy(filtered.length > 0 ? filtered : all);
   },
 
-  // GET /api/daily/:date — What We Learnt Today & Daily Recall
+  // GET /api/daily/:date — What We Learnt Today & Daily Recall Timeline
   async getDailyLearnings(dateStr = getLocalDateKey()) {
     const allNotes = getStoredData(STORAGE_KEYS.DAILY_NOTES, []);
     const notes = allNotes.filter((n) => n.date === dateStr);
@@ -612,6 +655,47 @@ export const apiService = {
     const dayResources = allResources.filter(
       (r) => getLocalDateKey(r.capturedAt || r.captured_at) === dateStr
     );
+
+    const getTimePeriod = (dateObj) => {
+      const hr = dateObj.getHours();
+      if (hr < 12) return 'Morning';
+      if (hr < 17) return 'Afternoon';
+      if (hr < 21) return 'Evening';
+      return 'Night';
+    };
+
+    const formatClock = (dateObj) =>
+      dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+    const noteItems = notes.map((n) => {
+      const ts = n.createdAt ? new Date(n.createdAt) : new Date(`${n.date}T12:00:00`);
+      return {
+        ...n,
+        sourceType: 'til',
+        timestampMs: ts.getTime(),
+        timeLabel: formatClock(ts),
+        timePeriod: getTimePeriod(ts),
+        summaryText: n.takeaway,
+        descriptionText: n.description || n.takeaway,
+      };
+    });
+
+    const resourceItems = dayResources.map((r) => {
+      const raw = r.capturedAt || r.captured_at;
+      const ts = raw ? new Date(raw) : new Date(`${dateStr}T12:00:00`);
+      return {
+        ...r,
+        sourceType: 'captured',
+        timestampMs: ts.getTime(),
+        timeLabel: formatClock(ts),
+        timePeriod: getTimePeriod(ts),
+        summaryText: r.summary || `Captured ${r.platform} learning session`,
+        descriptionText: r.notes || r.summary || 'Automatically logged from your study session.',
+      };
+    });
+
+    // Chronological timeline (newest at top or earliest -> let's sort newest first so latest shows immediately)
+    const timeline = [...noteItems, ...resourceItems].sort((a, b) => b.timestampMs - a.timestampMs);
 
     const totalMinutes =
       notes.reduce((sum, n) => sum + (Number(n.timeSpentMins) || 0), 0) +
@@ -630,6 +714,7 @@ export const apiService = {
       date: dateStr,
       notes: deepCopy(notes),
       resources: deepCopy(dayResources),
+      timeline: deepCopy(timeline),
       totalMinutes,
       recalledCount,
       concepts,
@@ -688,14 +773,17 @@ export const apiService = {
   async addDailyLearning({
     title,
     takeaway,
+    description = '',
     domain = 'General',
     tags = [],
     confidence = 'confident',
     timeSpentMins = 15,
     date = getLocalDateKey(),
+    studiedTime = '',
   }) {
     const cleanTitle = (title || '').trim();
     const cleanTakeaway = (takeaway || '').trim();
+    const cleanDescription = (description || '').trim() || cleanTakeaway;
     const cleanTags = Array.isArray(tags)
       ? tags
       : String(tags || '')
@@ -710,18 +798,25 @@ export const apiService = {
 
     const masteryScore = confidence === 'confident' ? 82 : confidence === 'clicked' ? 68 : 48;
 
+    const now = new Date();
+    const timeStr = studiedTime || `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    const timestampDate = new Date(`${date}T${timeStr}:00`);
+    const createdAtIso = Number.isNaN(timestampDate.getTime()) ? now.toISOString() : timestampDate.toISOString();
+
     const entry = {
       id: `til-${Date.now()}`,
       date,
+      studiedTime: timeStr,
       title: cleanTitle,
       takeaway: cleanTakeaway,
+      description: cleanDescription,
       domain,
       tags: cleanTags,
       extractedConcepts,
       confidence,
       recalled: false,
       timeSpentMins: Number(timeSpentMins) || 15,
-      createdAt: new Date().toISOString(),
+      createdAt: createdAtIso,
     };
 
     const existing = getStoredData(STORAGE_KEYS.DAILY_NOTES, []);
@@ -733,11 +828,11 @@ export const apiService = {
       platform: 'Daily Recall',
       domain,
       summary: cleanTakeaway,
-      notes: cleanTakeaway,
+      notes: cleanDescription,
       tags: cleanTags,
       extractedConcepts,
       masteryScore,
-      capturedAt: new Date().toISOString(),
+      capturedAt: createdAtIso,
     };
 
     const graphSyncResult = syncResourceWithGraph(syncPayload);

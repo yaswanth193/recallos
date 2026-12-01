@@ -1,7 +1,8 @@
 /**
- * Module: What We Learnt Today (Daily Learning Journal & Active Recall)
- * Allows students to capture daily takeaways ("TIL"), view auto-captured study sessions
- * grouped by calendar date, practice active flashcard recall, and launch today-only quizzes.
+ * Module: What We Learnt Today (Daily Learning Timeline & Active Recall)
+ * Allows students to capture daily takeaways with detailed descriptions,
+ * view a chronological time-of-day timeline merging manual notes + auto-captured sessions,
+ * practice active flashcard recall, and launch today-only quizzes.
  */
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -31,6 +32,8 @@ import {
   Calendar,
   Flame,
   PenLine,
+  History,
+  FileText,
 } from 'lucide-react';
 
 const CONFIDENCE_OPTIONS = [
@@ -45,20 +48,31 @@ const QUICK_PROMPTS = [
     domain: 'Data Structures',
     tags: 'arrays, hash-map, complexity',
     takeaway: 'Store seen numbers in a Map so lookup of (target - num) runs in O(1), reducing overall time from O(N^2) to O(N).',
+    description:
+      'Brute-force checks every pair in O(N^2). Instead, iterate once while storing value -> index in a Hash Map. Before inserting the current number, check if (target - current) exists in the map. This solves duplicate numbers like [3,3] -> 6 cleanly in O(N) time and O(N) space.',
   },
   {
     title: 'React Reconciliation & Keys',
     domain: 'Frontend',
     tags: 'react, virtual-dom, keys',
     takeaway: 'Stable keys let React match fiber nodes across renders instead of unmounting and remounting DOM subtrees.',
+    description:
+      'During diffing, React pairs sibling nodes by their key prop. Using array indices as keys breaks state identity whenever items are inserted, deleted, or reordered. Always use unique IDs so React reuses existing DOM nodes accurately.',
   },
   {
     title: 'HTTP PUT vs POST Idempotency',
     domain: 'Backend',
     tags: 'http, rest, idempotency',
     takeaway: 'Repeating the same PUT request produces the exact same resource state, whereas repeating POST creates multiple resources.',
+    description:
+      'Idempotency means multiple identical requests leave the server in the same state as a single request. GET, PUT, and DELETE are idempotent by RFC 9110, making safe automatic retries possible in API clients like Axios.',
   },
 ];
+
+const getCurrentTimeString = () => {
+  const now = new Date();
+  return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+};
 
 export const TodayView = () => {
   const navigate = useNavigate();
@@ -72,9 +86,11 @@ export const TodayView = () => {
   // Composer form state
   const [title, setTitle] = useState('');
   const [takeaway, setTakeaway] = useState('');
+  const [description, setDescription] = useState('');
   const [domain, setDomain] = useState('Frontend');
   const [tags, setTags] = useState('');
   const [timeSpentMins, setTimeSpentMins] = useState(20);
+  const [studiedTime, setStudiedTime] = useState(getCurrentTimeString);
   const [confidence, setConfidence] = useState('confident');
 
   // Nightly 2-minute active recall card state
@@ -110,11 +126,13 @@ export const TodayView = () => {
       queryClient.invalidateQueries({ queryKey: ['quizzes'] });
       queryClient.invalidateQueries({ queryKey: ['concepts'] });
       incrementLearningTime(entry.timeSpentMins);
-      addNotification(`Saved "${entry.title}" to Daily Recall, Graph & Quizzes!`, 'success');
+      addNotification(`Saved "${entry.title}" to Daily Timeline, Graph & Quizzes!`, 'success');
       setTitle('');
       setTakeaway('');
+      setDescription('');
       setTags('');
       setTimeSpentMins(20);
+      setStudiedTime(getCurrentTimeString());
     },
     onError: (err) => addNotification('Failed to save daily learning: ' + err.message, 'error'),
   });
@@ -135,23 +153,25 @@ export const TodayView = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['dailyLearnings'] });
       queryClient.invalidateQueries({ queryKey: ['dailyHistory'] });
-      addNotification('Daily takeaway removed.', 'info');
+      addNotification('Daily takeaway removed from timeline.', 'info');
     },
   });
 
   const handleSave = (e) => {
     e.preventDefault();
     if (!title.trim() || !takeaway.trim()) {
-      addNotification('Enter both a topic title and what you learnt today.', 'error');
+      addNotification('Enter both a topic title and a summary of what you learnt.', 'error');
       return;
     }
     addNoteMutation.mutate({
       title,
       takeaway,
+      description,
       domain,
       tags,
       confidence,
       timeSpentMins,
+      studiedTime,
       date: selectedDate,
     });
   };
@@ -161,12 +181,20 @@ export const TodayView = () => {
     setDomain(resource.domain || 'Frontend');
     setTags((resource.tags || []).join(', '));
     setTakeaway(resource.summary || '');
+    setDescription(resource.notes || resource.summary || '');
     setTimeSpentMins(resource.timeSpentMins || 20);
-    addNotification('Loaded session into Daily Takeaway composer — edit in your own words!', 'info');
+    if (resource.capturedAt || resource.captured_at) {
+      const d = new Date(resource.capturedAt || resource.captured_at);
+      if (!Number.isNaN(d.getTime())) {
+        setStudiedTime(`${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`);
+      }
+    }
+    addNotification('Loaded session into Daily Composer — add your personal description!', 'info');
   };
 
   const notes = dailyData?.notes || [];
   const resources = dailyData?.resources || [];
+  const timeline = dailyData?.timeline || [];
   const totalMinutes = dailyData?.totalMinutes || 0;
   const recalledCount = dailyData?.recalledCount || 0;
   const concepts = dailyData?.concepts || [];
@@ -203,15 +231,15 @@ export const TodayView = () => {
             <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
               What We Learnt Today
             </h2>
-            <Badge variant="primary">Daily Recall</Badge>
+            <Badge variant="primary">Daily Timeline &amp; Recall</Badge>
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/25">
               <Flame className="w-3 h-3 text-amber-500" /> {userStats.streakDays}d Streak
             </span>
           </div>
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl leading-relaxed font-medium">
-            Store your daily insights in your own words alongside auto-captured study sessions for{' '}
+            Chronological timeline &amp; detailed descriptions of everything you learnt on{' '}
             <span className="font-bold text-slate-900 dark:text-slate-200">{formattedSelectedDate}</span>.
-            Every takeaway updates your Knowledge Graph, Quizzes, and AI Brain.
+            Every entry syncs automatically to your Knowledge Graph, Quizzes, and AI Brain.
           </p>
         </div>
 
@@ -242,7 +270,7 @@ export const TodayView = () => {
       {/* Date History Timeline Strip */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1">
         <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 shrink-0 flex items-center gap-1 mr-1">
-          <Calendar className="w-3.5 h-3.5" /> History:
+          <Calendar className="w-3.5 h-3.5" /> Date Timeline:
         </span>
         {historyDates.map((d) => {
           const isSelected = d.date === selectedDate;
@@ -270,7 +298,7 @@ export const TodayView = () => {
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
                 }`}
               >
-                {totalItems}
+                {totalItems} ({d.totalMinutes}m)
               </span>
             </button>
           );
@@ -287,19 +315,19 @@ export const TodayView = () => {
           <div className="text-2xl font-extrabold font-mono text-slate-900 dark:text-white mt-1.5">
             {totalMinutes} <span className="text-xs font-sans font-medium text-slate-500">mins</span>
           </div>
-          <div className="text-[11px] text-slate-500 font-medium mt-1">Logged on this date</div>
+          <div className="text-[11px] text-slate-500 font-medium mt-1">Across {timeline.length} timeline events</div>
         </Card>
 
         <Card className="p-4 flex flex-col justify-between">
           <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">
-            <span>TIL Takeaways</span>
+            <span>Daily Reflections</span>
             <PenLine className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
           </div>
           <div className="text-2xl font-extrabold font-mono text-slate-900 dark:text-white mt-1.5">
             {notes.length}
           </div>
           <div className="text-[11px] text-indigo-600 dark:text-indigo-400 font-semibold mt-1">
-            Written in your own words
+            With written descriptions
           </div>
         </Card>
 
@@ -330,7 +358,7 @@ export const TodayView = () => {
         </Card>
       </div>
 
-      {/* Main Workspace: Composer (Left) + Active Recall & Daily Stream (Right) */}
+      {/* Main Workspace: Composer (Left) + Active Recall & Chronological Timeline (Right) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left: Log What I Learnt Composer */}
         <div className="lg:col-span-5 space-y-4">
@@ -353,7 +381,7 @@ export const TodayView = () => {
               {/* Quick Template Pills */}
               <div className="space-y-1.5">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  Quick Fill Example:
+                  Quick Fill Example (with Description):
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                   {QUICK_PROMPTS.map((p, idx) => (
@@ -365,6 +393,7 @@ export const TodayView = () => {
                         setDomain(p.domain);
                         setTags(p.tags);
                         setTakeaway(p.takeaway);
+                        setDescription(p.description);
                       }}
                       className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-teal-50 dark:hover:bg-teal-500/20 hover:text-teal-700 dark:hover:text-teal-200 border border-slate-200 dark:border-slate-700 transition"
                     >
@@ -388,7 +417,7 @@ export const TodayView = () => {
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-3 gap-2.5">
                   <div>
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                       Domain
@@ -396,20 +425,32 @@ export const TodayView = () => {
                     <select
                       value={domain}
                       onChange={(e) => setDomain(e.target.value)}
-                      className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-teal-500"
+                      className="w-full px-2.5 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-teal-500"
                     >
                       <option value="Frontend">Frontend</option>
-                      <option value="Data Structures">Data Structures &amp; Algo</option>
-                      <option value="Backend">Backend &amp; APIs</option>
-                      <option value="System Design">System Design</option>
-                      <option value="AI & ML">AI &amp; Machine Learning</option>
-                      <option value="General">General Study</option>
+                      <option value="Data Structures">DSA</option>
+                      <option value="Backend">Backend</option>
+                      <option value="System Design">Sys Design</option>
+                      <option value="AI & ML">AI &amp; ML</option>
+                      <option value="General">General</option>
                     </select>
                   </div>
 
                   <div>
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                      Time Spent (mins)
+                      Time Slot
+                    </label>
+                    <input
+                      type="time"
+                      value={studiedTime}
+                      onChange={(e) => setStudiedTime(e.target.value)}
+                      className="w-full px-2.5 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-teal-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                      Duration (m)
                     </label>
                     <input
                       type="number"
@@ -417,20 +458,33 @@ export const TodayView = () => {
                       max="600"
                       value={timeSpentMins}
                       onChange={(e) => setTimeSpentMins(e.target.value)}
-                      className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:border-teal-500"
+                      className="w-full px-2.5 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-teal-500"
                     />
                   </div>
                 </div>
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                    Key Takeaway (in your own words) *
+                    One-Line Summary Takeaway *
+                  </label>
+                  <input
+                    type="text"
+                    value={takeaway}
+                    onChange={(e) => setTakeaway(e.target.value)}
+                    placeholder="Short key insight (used for flashcard quick recall)..."
+                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-teal-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    Detailed Description (What &amp; How It Works)
                   </label>
                   <textarea
                     rows="4"
-                    value={takeaway}
-                    onChange={(e) => setTakeaway(e.target.value)}
-                    placeholder="Write the core idea, formula, or insight you want your future self to remember..."
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="Explain what you learnt in detail—examples, edge cases, formulas, or why this concept matters..."
                     className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-teal-500 leading-relaxed"
                   />
                 </div>
@@ -477,14 +531,14 @@ export const TodayView = () => {
                   isLoading={addNoteMutation.isPending}
                   className="w-full"
                 >
-                  Save &amp; Sync to Graph + Quiz
+                  Save to Timeline, Graph &amp; Quiz
                 </Button>
               </form>
             </Card.Body>
           </Card>
         </div>
 
-        {/* Right: Nightly Active Recall Flashcard + Daily Timeline */}
+        {/* Right: Nightly Active Recall Flashcard + Chronological Daily Learning Timeline */}
         <div className="lg:col-span-7 space-y-6">
           {/* Nightly 2-Minute Active Recall Flashcard */}
           <Card className="border-teal-300/70 dark:border-teal-500/30 bg-gradient-to-br from-teal-50/70 via-white to-indigo-50/40 dark:from-slate-900 dark:via-slate-900/90 dark:to-teal-950/20">
@@ -513,20 +567,34 @@ export const TodayView = () => {
                 <div className="space-y-4">
                   <div className="p-4 rounded-xl bg-white dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-2 shadow-sm">
                     <div className="flex items-center justify-between">
-                      <Badge variant="primary">{activeRecallCard.domain}</Badge>
+                      <div className="flex items-center gap-2">
+                        <Badge variant="primary">{activeRecallCard.domain}</Badge>
+                        {activeRecallCard.studiedTime && (
+                          <span className="text-[11px] font-mono text-slate-500">
+                            {activeRecallCard.studiedTime}
+                          </span>
+                        )}
+                      </div>
                       {activeRecallCard.recalled && <Badge variant="success">Recalled ✓</Badge>}
                     </div>
                     <h4 className="text-base font-bold text-slate-900 dark:text-white">
-                      Can you recall the key insight for: &ldquo;{activeRecallCard.title}&rdquo;?
+                      Can you explain what you learnt about: &ldquo;{activeRecallCard.title}&rdquo;?
                     </h4>
 
                     {isAnswerRevealed ? (
-                      <div className="pt-2 border-t border-slate-200 dark:border-slate-800 text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed font-medium animate-fade-in">
-                        {activeRecallCard.takeaway}
+                      <div className="pt-2.5 border-t border-slate-200 dark:border-slate-800 space-y-1.5 animate-fade-in">
+                        <p className="text-xs sm:text-sm text-teal-800 dark:text-teal-300 font-bold">
+                          {activeRecallCard.takeaway}
+                        </p>
+                        {activeRecallCard.description && activeRecallCard.description !== activeRecallCard.takeaway && (
+                          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                            {activeRecallCard.description}
+                          </p>
+                        )}
                       </div>
                     ) : (
                       <p className="text-xs text-slate-500 dark:text-slate-400 italic">
-                        Try explaining it out loud in your head first, then reveal your note to verify!
+                        Try explaining the concept out loud from memory first, then click Reveal to verify!
                       </p>
                     )}
                   </div>
@@ -538,7 +606,7 @@ export const TodayView = () => {
                       icon={isAnswerRevealed ? EyeOff : Eye}
                       onClick={() => setIsAnswerRevealed((prev) => !prev)}
                     >
-                      {isAnswerRevealed ? 'Hide Takeaway' : 'Reveal Takeaway'}
+                      {isAnswerRevealed ? 'Hide Description' : 'Reveal Takeaway'}
                     </Button>
 
                     <div className="flex items-center gap-2">
@@ -565,144 +633,159 @@ export const TodayView = () => {
             </Card.Body>
           </Card>
 
-          {/* Daily Takeaways Feed */}
-          <div className="space-y-3">
+          {/* Unified Chronological Learning Timeline */}
+          <div className="space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-teal-600 dark:text-teal-400" />
-                <span>Saved Daily Takeaways ({notes.length})</span>
+                <History className="w-4 h-4 text-teal-600 dark:text-teal-400" />
+                <span>Chronological Learning Timeline ({timeline.length} Events)</span>
               </h3>
               <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                {selectedDate}
+                {selectedDate} • Latest First
               </span>
             </div>
 
             {isLoading ? (
-              <div className="p-10 text-center text-xs text-slate-500">Loading daily learnings...</div>
-            ) : notes.length === 0 ? (
+              <div className="p-10 text-center text-xs text-slate-500">Building your learning timeline...</div>
+            ) : timeline.length === 0 ? (
               <Card className="p-8 text-center space-y-2">
                 <p className="text-sm font-bold text-slate-800 dark:text-slate-200">
-                  No written takeaways for {selectedDate === todayKey ? 'today' : selectedDate} yet
+                  No timeline events recorded for {selectedDate === todayKey ? 'today' : selectedDate} yet
                 </p>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Use the composer on the left (or click &ldquo;Reflect&rdquo; on any session below) to store what stuck today.
+                  Log what you learnt on the left or capture a study session in Smart Tracker / Chrome Extension to populate today&apos;s timeline.
                 </p>
               </Card>
             ) : (
-              <div className="space-y-3">
-                {notes.map((note) => {
+              <div className="relative pl-6 sm:pl-7 space-y-4 before:content-[''] before:absolute before:left-[11px] before:top-3 before:bottom-3 before:w-0.5 before:bg-gradient-to-b before:from-teal-500 before:via-indigo-400 before:to-slate-200 dark:before:to-slate-800">
+                {timeline.map((item) => {
+                  const isTil = item.sourceType === 'til';
                   const confObj =
-                    CONFIDENCE_OPTIONS.find((c) => c.id === note.confidence) || CONFIDENCE_OPTIONS[0];
+                    CONFIDENCE_OPTIONS.find((c) => c.id === item.confidence) || CONFIDENCE_OPTIONS[0];
+
                   return (
-                    <Card key={note.id} className="p-4 space-y-2.5">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <Badge variant="primary">{note.domain}</Badge>
-                          <Badge variant={confObj.badge}>{confObj.label}</Badge>
-                          <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 flex items-center gap-1">
-                            <Clock className="w-3 h-3" /> {note.timeSpentMins}m
-                          </span>
-                        </div>
+                    <div key={item.id} className="relative">
+                      {/* Timeline Node Marker */}
+                      <span
+                        className={`absolute -left-6 sm:-left-7 top-4 w-5 h-5 rounded-full border-2 border-white dark:border-slate-950 flex items-center justify-center shadow-sm ${
+                          isTil ? 'bg-teal-500' : 'bg-indigo-500'
+                        }`}
+                      >
+                        <span className="w-1.5 h-1.5 rounded-full bg-white" />
+                      </span>
 
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => toggleRecallMutation.mutate(note.id)}
-                            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition flex items-center gap-1 ${
-                              note.recalled
-                                ? 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-500/40'
-                                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-400'
-                            }`}
-                          >
-                            <CheckCircle2 className="w-3 h-3" />
-                            <span>{note.recalled ? 'Recalled' : 'Mark Recalled'}</span>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => deleteNoteMutation.mutate(note.id)}
-                            aria-label="Delete daily takeaway"
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </div>
-
-                      <h4 className="text-base font-bold text-slate-900 dark:text-white">{note.title}</h4>
-                      <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
-                        {note.takeaway}
-                      </p>
-
-                      {note.extractedConcepts && note.extractedConcepts.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5 pt-1">
-                          {note.extractedConcepts.map((c, idx) => (
-                            <span
-                              key={idx}
-                              className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-900 text-teal-800 dark:text-teal-300 border border-slate-200 dark:border-slate-800"
-                            >
-                              {c}
+                      <Card className="p-4 sm:p-5 space-y-3">
+                        {/* Time & Badges Row */}
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-[11px] font-mono font-bold bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+                              <Clock className="w-3 h-3 text-teal-600 dark:text-teal-400" />
+                              {item.timeLabel} • {item.timePeriod}
                             </span>
-                          ))}
+
+                            {isTil ? (
+                              <Badge variant={confObj.badge}>{confObj.label}</Badge>
+                            ) : (
+                              <Badge platform={item.platform}>{item.platform}</Badge>
+                            )}
+
+                            <Badge variant="primary">{item.domain}</Badge>
+
+                            <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 font-semibold">
+                              ({item.timeSpentMins || 20} mins)
+                            </span>
+                          </div>
+
+                          <div className="flex items-center gap-1.5">
+                            {isTil ? (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => toggleRecallMutation.mutate(item.id)}
+                                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition flex items-center gap-1 ${
+                                    item.recalled
+                                      ? 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-500/40'
+                                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-400'
+                                  }`}
+                                >
+                                  <CheckCircle2 className="w-3 h-3" />
+                                  <span>{item.recalled ? 'Recalled' : 'Mark Recalled'}</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => deleteNoteMutation.mutate(item.id)}
+                                  aria-label="Delete timeline item"
+                                  className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </>
+                            ) : (
+                              <Button
+                                variant="secondary"
+                                size="sm"
+                                icon={PenLine}
+                                onClick={() => handlePrefillFromSession(item)}
+                                className="text-[11px] py-1"
+                              >
+                                Reflect
+                              </Button>
+                            )}
+                          </div>
                         </div>
-                      )}
-                    </Card>
+
+                        {/* Title */}
+                        <h4 className="text-base font-bold text-slate-900 dark:text-white leading-snug">
+                          {item.url ? (
+                            <a
+                              href={item.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="hover:text-teal-600 dark:hover:text-teal-300 inline-flex items-center gap-1.5"
+                            >
+                              <span>{item.title}</span>
+                              <ExternalLink className="w-3.5 h-3.5 shrink-0 text-slate-400" />
+                            </a>
+                          ) : (
+                            item.title
+                          )}
+                        </h4>
+
+                        {/* Key Takeaway Summary */}
+                        <div className="text-xs sm:text-sm font-semibold text-teal-800 dark:text-teal-300 flex items-start gap-2">
+                          <Sparkles className="w-4 h-4 shrink-0 mt-0.5 text-teal-600 dark:text-teal-400" />
+                          <span>{item.summaryText}</span>
+                        </div>
+
+                        {/* Detailed Description Box */}
+                        {item.descriptionText && (
+                          <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 space-y-1">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                              <FileText className="w-3 h-3" /> What Was Learnt (Description)
+                            </span>
+                            <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
+                              {item.descriptionText}
+                            </p>
+                          </div>
+                        )}
+
+                        {/* Concepts */}
+                        {item.extractedConcepts && item.extractedConcepts.length > 0 && (
+                          <div className="flex flex-wrap gap-1.5">
+                            {item.extractedConcepts.map((c, idx) => (
+                              <span
+                                key={idx}
+                                className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-900 text-teal-800 dark:text-teal-300 border border-slate-200 dark:border-slate-800"
+                              >
+                                {c}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </Card>
+                    </div>
                   );
                 })}
-              </div>
-            )}
-          </div>
-
-          {/* Auto-Captured Study Sessions on This Date */}
-          <div className="space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-2">
-              <BookOpen className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-              <span>Auto-Captured Study Sessions ({resources.length})</span>
-            </h3>
-
-            {resources.length === 0 ? (
-              <div className="p-5 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-500 dark:text-slate-400 font-medium">
-                No tracked browser/video sessions recorded on this date yet. Sessions captured in Smart Tracker or the Chrome Extension will show up here automatically.
-              </div>
-            ) : (
-              <div className="space-y-2.5">
-                {resources.map((res) => (
-                  <Card key={res.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="space-y-1 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Badge platform={res.platform}>{res.platform}</Badge>
-                        <Badge variant="primary">{res.domain}</Badge>
-                        <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                          {res.timeSpentMins || 20}m
-                        </span>
-                      </div>
-                      <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                        <a
-                          href={res.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="hover:text-teal-600 dark:hover:text-teal-300 inline-flex items-center gap-1"
-                        >
-                          <span>{res.title}</span>
-                          <ExternalLink className="w-3 h-3 shrink-0" />
-                        </a>
-                      </h4>
-                      <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-1 font-medium">
-                        {res.summary || res.notes}
-                      </p>
-                    </div>
-
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      icon={PenLine}
-                      onClick={() => handlePrefillFromSession(res)}
-                      className="shrink-0 text-xs"
-                    >
-                      Reflect
-                    </Button>
-                  </Card>
-                ))}
               </div>
             )}
           </div>

@@ -290,11 +290,42 @@ export const DashboardView = () => {
               type="text"
               value={quickTilTakeaway}
               onChange={(e) => setQuickTilTakeaway(e.target.value)}
-              placeholder="Write 1 sentence takeaway in your own words to lock it in..."
+              placeholder="Write 1 sentence takeaway + description in your own words to lock it in..."
               className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-slate-200 placeholder-slate-400 focus:outline-none focus:border-teal-500"
             />
           </form>
         </div>
+
+        {/* Today's Timeline Preview Strip */}
+        {todayData?.timeline?.length > 0 && (
+          <div className="mt-4 pt-4 border-t border-teal-200/70 dark:border-slate-800 space-y-2">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
+              Today&apos;s Learning Timeline ({todayData.timeline.length} entries):
+            </span>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              {todayData.timeline.slice(0, 2).map((ev) => (
+                <div
+                  key={ev.id}
+                  onClick={() => navigate('/today')}
+                  className="p-3 rounded-xl bg-white/90 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 hover:border-teal-400 cursor-pointer transition space-y-1 shadow-sm"
+                >
+                  <div className="flex items-center justify-between text-[11px] font-mono">
+                    <span className="font-bold text-teal-700 dark:text-teal-300">
+                      {ev.timeLabel} • {ev.timePeriod}
+                    </span>
+                    <span className="text-slate-500">{ev.domain} ({ev.timeSpentMins || 20}m)</span>
+                  </div>
+                  <div className="text-xs font-bold text-slate-900 dark:text-white line-clamp-1">
+                    {ev.title}
+                  </div>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-400 line-clamp-2 leading-snug">
+                    {ev.descriptionText}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </Card>
 
       {/* 2-Column Section: Revision Queue & Knowledge Map Snapshot */}

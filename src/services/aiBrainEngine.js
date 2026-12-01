@@ -216,22 +216,35 @@ export const generateBrainResponse = (
       };
     }
 
+    const formatTime = (iso) => {
+      if (!iso) return 'Today';
+      const d = new Date(iso);
+      return Number.isNaN(d.getTime())
+        ? 'Today'
+        : d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    };
+
     const sections = [];
     if (todayNotes.length > 0) {
       sections.push(
-        `### Daily Takeaways Written Today (${todayNotes.length}):\n` +
+        `### Daily Timeline & Takeaways (${todayNotes.length}):\n` +
           todayNotes
-            .map((n, i) => `${i + 1}. **${n.title}** (${n.domain}) — ${n.takeaway}`)
+            .map(
+              (n, i) =>
+                `${i + 1}. **[${formatTime(n.createdAt)}] ${n.title}** (${n.domain}, ${n.timeSpentMins || 15}m)\n   - *Summary:* ${n.takeaway}${
+                  n.description && n.description !== n.takeaway ? `\n   - *Description:* ${n.description}` : ''
+                }`
+            )
             .join('\n')
       );
     }
     if (todayResources.length > 0) {
       sections.push(
-        `### Auto-Captured Study Sessions Today (${todayResources.length}):\n` +
+        `### Auto-Captured Sessions Today (${todayResources.length}):\n` +
           todayResources
             .map(
               (r, i) =>
-                `${i + 1}. **${r.title}** (${r.platform}, ${r.timeSpentMins || 20}m) — ${r.summary || 'Captured to Vault'}`
+                `${i + 1}. **[${formatTime(r.capturedAt || r.captured_at)}] ${r.title}** (${r.platform}, ${r.timeSpentMins || 20}m)\n   - *Description:* ${r.summary || r.notes || 'Captured to Knowledge Vault'}`
             )
             .join('\n')
       );
